@@ -24,6 +24,7 @@ E2E ?=
 
 setup: ## Check the toolchain. Nothing is installed system-wide and no service is started.
 	@command -v cargo >/dev/null || { echo "setup: cargo is missing. Fix: install stable Rust (https://rustup.rs)."; exit 1; }
+	@command -v cc >/dev/null || { echo "setup: no C toolchain (cc). Fix: Debian/Ubuntu \`sudo apt install build-essential\`, macOS \`xcode-select --install\` (CONTRIBUTING.md)."; exit 1; }
 	@command -v $(PY) >/dev/null || { echo "setup: python3 is missing. Fix: install Python 3.11 or newer."; exit 1; }
 	@$(PY) -c "import sys; sys.exit(0 if sys.version_info >= (3, 11) else 1)" || { echo "setup: Python 3.11 or newer is needed."; exit 1; }
 	@rustup component add rustfmt clippy >/dev/null 2>&1 || true
