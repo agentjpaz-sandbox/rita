@@ -15,7 +15,7 @@ mod commands {
 fn main() {
     let registered = commands::all();
     let mut cli = clap::Command::new("rita")
-        .version(env!("CARGO_PKG_VERSION"))
+        .version(env!("RITA_VERSION"))
         .about("rita: a control plane for agents. Route, Inspect, Trust, Audit.")
         .subcommand_required(true)
         .arg_required_else_help(true)
