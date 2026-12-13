@@ -15,6 +15,28 @@ All of these reach the same core, so the same rules apply whichever you use.
 - **The console.** A web page for activity and approvals, served only on `127.0.0.1` or (planned) a tailnet address, which is an address on your private Tailscale network. Any other address is refused at startup. Today it is a skeleton.
 - **Headless agents.** Agents with no terminal attached, such as an on-call watch (planned). Any other agent can already call `rita hook` or `rita gate`. See [agents](docs/guide/agents.md).
 
+## Install
+
+Prebuilt for Linux (x86_64, arm64) and macOS (Apple silicon). Each tarball holds `bin/rita` and
+`share/rita` (profiles, Python plugins and SDK); unpack it anywhere and put its `bin` on `PATH`.
+
+| Channel | What | Download |
+| --- | --- | --- |
+| stable | tagged releases `vX.Y.Z` | `releases/latest/download/rita-<target>.tar.gz` |
+| beta | every commit on `main` that passes CI; replaced on each commit | `releases/download/beta/rita-beta-<target>.tar.gz` |
+
+`<target>` is `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu` or `aarch64-apple-darwin`.
+
+```sh
+target=x86_64-unknown-linux-gnu
+curl -fsSL "https://github.com/alexjpaz/rita/releases/download/beta/rita-beta-$target.tar.gz" | tar -xz -C ~/.local/opt
+export PATH="$HOME/.local/opt/rita-beta-$target/bin:$PATH"
+rita --version
+```
+
+Your own profiles and plugins live outside the install: `~/.config/rita/{profiles,plugins}`, or any
+directories on `RITA_PROFILE_PATH` and `RITA_PLUGIN_PATH`. A profile there can `extends = "default"`.
+
 ## Quick start
 
 ```sh
