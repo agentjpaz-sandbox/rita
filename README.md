@@ -6,6 +6,36 @@ rita is a control plane for AI coding agents: it sits above tools such as Claude
 
 The name is RITA, "Route, Inspect, Trust, Audit", said "rita", after the Sanskrit *ṛta*: the order that keeps things running true. It also reads "RITA Is Tethering Agents". The command is `rita`. More in [naming](docs/guide/naming.md).
 
+## Quick start
+
+Install the latest build (Linux x86_64 or arm64, macOS on Apple silicon; needs `curl`, `tar`, `python3`):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/alexjpaz/rita/main/install.sh | CHANNEL=beta bash
+rita --version
+```
+
+Put Claude Code behind it:
+
+```sh
+export RITA_PROFILE=default    # minimal, plus secret masking, no credential-file reads, git guards
+rita setup                     # once: how asks are answered here (`chat` = Claude Code's own prompt)
+claude --plugin-dir "$(rita paths root)/plugins/claude-code"
+```
+
+Every prompt and tool call now goes through rita. See what it did with `rita inspect` and
+`rita status`. To stop, start `claude` without `--plugin-dir`.
+
+Writing a plugin? Plugins that rita runs get the Python SDK automatically. For your editor, type
+checker or a plugin's own tests outside `rita test`:
+
+```sh
+pip install "rita-sdk @ https://github.com/alexjpaz/rita/releases/download/beta/rita_sdk-0.2.0-py3-none-any.whl"
+# or, no install: export PYTHONPATH="$(rita paths sdk-python)"
+```
+
+Drop `CHANNEL=beta` once there is a tagged release; `VERSION=v0.3.0` pins one.
+
 ## Ways in
 
 All of these reach the same core, so the same rules apply whichever you use.
@@ -15,15 +45,7 @@ All of these reach the same core, so the same rules apply whichever you use.
 - **The console.** A web page for activity and approvals, served only on `127.0.0.1` or (planned) a tailnet address, which is an address on your private Tailscale network. Any other address is refused at startup. Today it is a skeleton.
 - **Headless agents.** Agents with no terminal attached, such as an on-call watch (planned). Any other agent can already call `rita hook` or `rita gate`. See [agents](docs/guide/agents.md).
 
-## Install
-
-On Linux (x86_64, arm64) or macOS (Apple silicon), with `curl`, `tar` and `python3`:
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/alexjpaz/rita/main/install.sh | bash               # stable
-curl -fsSL https://raw.githubusercontent.com/alexjpaz/rita/main/install.sh | CHANNEL=beta bash  # latest main
-rita --version
-```
+## Install details
 
 It unpacks to `~/.local/opt/rita`, links `~/.local/bin/rita` (and says so if that is not on your
 `PATH`), and checks the download's sha256. Run it again to update; `VERSION=v0.3.0` pins a release.
@@ -44,7 +66,7 @@ directories on `RITA_PROFILE_PATH` and `RITA_PLUGIN_PATH`; a profile there can `
     channel: beta   # or stable, or version: v0.3.0
 ```
 
-## Quick start
+## Build from source
 
 ```sh
 make setup                  # check the toolchain; no credentials, no cluster
