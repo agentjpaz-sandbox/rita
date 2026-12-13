@@ -60,7 +60,9 @@ jobs:
           # Linux builds on the oldest supported runner so the binary needs only an older glibc.
           - { target: x86_64-unknown-linux-gnu, os: ubuntu-22.04 }
           - { target: aarch64-unknown-linux-gnu, os: ubuntu-22.04-arm }
-          - { target: aarch64-apple-darwin, os: macos-latest }  # Apple silicon; pinned images get retired
+          # macOS is cross-built on Linux with zig (no macOS runner, no Apple SDK); tools/check_binary.py
+          # stands in for running it.
+          - { target: aarch64-apple-darwin, os: ubuntu-latest, cross: zig }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
@@ -76,16 +78,38 @@ jobs:
             ~/.cargo/git
             target
           key: release-${{ matrix.target }}-${{ hashFiles('Cargo.lock') }}
-      - run: cargo build --release --locked -p rita-cli
+      - name: Zig and cargo-zigbuild (cross builds)
+        if: matrix.cross == 'zig'
+        env:
+          ZIG: "0.17.1"
+          ZIGBUILD: "0.25.0"
+        run: |
+          curl -fsSL "https://ziglang.org/download/$ZIG/zig-x86_64-linux-$ZIG.tar.xz" | tar -xJ -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/zig-x86_64-linux-$ZIG" >> "$GITHUB_PATH"
+          rustup target add ${{ matrix.target }}
+          cargo install --locked "cargo-zigbuild@$ZIGBUILD"
+      - name: Build
+        run: |
+          if [ "${{ matrix.cross }}" = zig ]; then
+            MACOSX_DEPLOYMENT_TARGET=11.0 cargo zigbuild --release --locked -p rita-cli --target ${{ matrix.target }}
+            echo "BIN=target/${{ matrix.target }}/release/rita" >> "$GITHUB_ENV"
+          else
+            cargo build --release --locked -p rita-cli
+            echo "BIN=target/release/rita" >> "$GITHUB_ENV"
+          fi
       - name: Smoke test
-        run: target/release/rita --version
+        run: |
+          if [ "${{ matrix.cross }}" = zig ]; then python3 tools/check_binary.py "$BIN"; else "$BIN" --version; fi
       - name: Package
         run: |
           name="rita${{ needs.plan.outputs.label }}-${{ matrix.target }}"
-          tools/package.sh target/release/rita "$name" dist
-          # The unpacked package must find its own profiles, with nothing from the checkout.
+          tools/package.sh "$BIN" "$name" dist
+          # The unpacked package must find its own profiles, with nothing from the checkout
+          # (a cross-built binary cannot run here; its layout is the same as the native ones).
           mkdir unpack && tar -xzf "dist/$name.tar.gz" -C unpack
-          RITA_HOME="$RUNNER_TEMP/home" "unpack/$name/bin/rita" profile show default > /dev/null
+          if [ -z "${{ matrix.cross }}" ]; then
+            RITA_HOME="$RUNNER_TEMP/home" "unpack/$name/bin/rita" profile show default > /dev/null
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.target }}
