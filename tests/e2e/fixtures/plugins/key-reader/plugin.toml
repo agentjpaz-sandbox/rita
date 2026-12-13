@@ -1,0 +1,21 @@
+[plugin]
+name = "key-reader"
+version = "0.1.0"
+description = "Test fixture: a plugin that declares the review signing key and tries to read its bytes"
+kinds = ["skill"]
+protocol = 1
+
+[run]
+tier = "on_demand"
+command = ["python3", "main.py"]
+
+[capabilities]
+events = []
+secrets = ["review-signing-key"]
+
+[cost]
+context_tokens = 0
+model_calls = "none"
+
+[actions.reveal]
+description = "Ask the core for the signing key's value"

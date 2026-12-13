@@ -1,0 +1,4 @@
+# bin/ops.sh (excerpt, synthetic)
+# ops.sh db        -> opens a tunnel to prod on localhost:5433 (needs the prod-db-write grant)
+# ops.sh psql ...  -> connects as app_readonly through the same tunnel (SELECT only)
+# No idle timeout and no cleanup trap: the tunnel lives until the session is terminated by hand.

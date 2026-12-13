@@ -1,0 +1,46 @@
+# themes/philosophy.toml: the philosophy starter theme. A suggestion to edit.
+# Display only: a theme changes the labels a person reads and the aliases they may type.
+# Terms left out (core, dial, channel, org) show their canonical names.
+
+[theme]
+name = "philosophy"
+title = "Philosophy"
+
+[terms.instance]
+word = "stoa"
+
+[terms.policy]
+word = "ethic"
+
+[terms.router]
+word = "dialectic"
+
+[terms.console]
+word = "agora"
+
+[terms.grant]
+word = "licence"
+
+[terms.profile]
+word = "school"
+
+[terms.plugin]
+word = "concept"
+
+[terms.agent]
+word = "sage"
+
+[terms.watch]
+word = "watchman"
+
+[terms.loop]
+word = "dialogue"
+
+[terms.target]
+word = "polis"
+
+[terms.audit]
+word = "journal"
+
+[terms.findings]
+word = "treatises"

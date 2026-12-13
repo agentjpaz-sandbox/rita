@@ -1,0 +1,42 @@
+{
+  "main": [
+    {
+      "tools": [
+        {
+          "name": "fixture",
+          "input": {
+            "name": "feedback"
+          }
+        }
+      ],
+      "usage": {
+        "in": 1900,
+        "out": 100
+      },
+      "seconds": 4
+    },
+    {
+      "tools": [
+        {
+          "name": "fixture",
+          "input": {
+            "name": "files"
+          }
+        }
+      ],
+      "usage": {
+        "in": 2800,
+        "out": 110
+      },
+      "seconds": 4
+    },
+    {
+      "text": "One patch to var/scout.local.yaml: stop asking questions the PR already answers (upfront-merge-deploy). Check with the eval; revert unless the score holds or rises.",
+      "usage": {
+        "in": 3400,
+        "out": 340
+      },
+      "seconds": 9
+    }
+  ]
+}

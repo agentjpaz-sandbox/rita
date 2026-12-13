@@ -1,0 +1,4 @@
+{"name": "refuses an operator allowlist passed in a call", "invoke": "channel.poll",
+ "args": {"ask_id": "ask-1", "operators": ["x"]},
+ "config": {"channel": "C0123ABCD", "operators": []},
+ "expect": {"ok": false, "error_contains": "bad_request"}}

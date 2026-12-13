@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rita
+  namespace: rita
+  labels: {app: rita}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: rita}
+  template:
+    metadata:
+      labels: {app: rita}
+    spec:
+      serviceAccountName: rita
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      priorityClassName: rita-low
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        fsGroup: 65532
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        # The daemon: answers hooks and invokes on its Unix socket in the state volume.
+        - name: daemon
+          image: rita:dev
+          imagePullPolicy: Never
+          args: [up, --foreground]
+          env: &env
+            - {name: RITA_HOME, value: /var/lib/rita}
+            - {name: RITA_PROFILE_PATH, value: /etc/rita/profiles}
+            - {name: RITA_PROFILE, value: deploy}
+          securityContext: &hardened
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          readinessProbe:
+            exec: {command: [test, -S, /var/lib/rita/state/rita.sock]}
+            periodSeconds: 5
+          resources: &resources
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}
+          volumeMounts: &mounts
+            - {name: state, mountPath: /var/lib/rita}
+            - {name: profile, mountPath: /etc/rita/profiles/deploy, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+        # The console: 127.0.0.1 inside the pod, nowhere else. No containerPort is declared and
+        # the probes are exec probes, because an httpGet probe comes from the kubelet to the pod
+        # address, where nothing listens.
+        - name: console
+          image: rita:dev
+          imagePullPolicy: Never
+          args: [console, --bind, "127.0.0.1:7482"]
+          env: *env
+          securityContext: *hardened
+          readinessProbe: &probe
+            exec: {command: [bash, -c, "exec 3<>/dev/tcp/127.0.0.1/7482"]}
+            periodSeconds: 5
+          livenessProbe:
+            <<: *probe
+            periodSeconds: 30
+          resources: *resources
+          volumeMounts: *mounts
+      volumes:
+        - name: state
+          persistentVolumeClaim: {claimName: rita-state}
+        - name: profile
+          configMap: {name: rita-profile}
+        - name: tmp
+          emptyDir: {sizeLimit: 64Mi}

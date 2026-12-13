@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "comment": "Plugin layer of `fly`, loaded whenever the provider is enabled. Deny-only.",
+  "rules": [
+    {
+      "id": "raw-fly-write",
+      "tool": "^Bash$",
+      "field": "argv",
+      "pattern": "^(?:fly|flyctl)(?:\\s+--?[\\w.-]+(?:=\\S*|\\s+[^-\\s]\\S*)?)*\\s+(?:deploy|launch|destroy|ssh|console|apps?\\s+(?:create|destroy|restart|move)|(?:machines?|m)\\s+(?:run|start|stop|restart|destroy|remove|rm|kill|update|clone|create|exec|suspend)|scale\\s+(?:count|vm|memory)|secrets?\\s+(?:set|unset|import|deploy)|(?:volumes?|vol)\\s+(?:create|destroy|delete|extend|fork))(?:\\s|$)",
+      "decision": "deny",
+      "grant": "raw-fly",
+      "reason": "A raw flyctl write skips the fly provider's plan hash, allowed sizes, infra grant and verify. Use its verbs instead: `rita plugin invoke fly plan --args '{\"target\": \"<target>\", ...}'`, then `apply` with the plan's `plan_hash`; for one Machine `scale`, `restart`, `exec` or `destroy`.",
+      "fix": "Use the fly provider's verbs above. Reads (`fly status`, `fly logs`, `fly machine list`) are not blocked; to run this exact command, ask the operator for the grant `raw-fly`."
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# An organisation profile: it extends a shared profile and adds to it. It cannot loosen it.
+[profile]
+name = "example-team"
+extends = "default"
+description = "Example organisation profile: default plus one organisation rule"
+
+[policy]
+files = ["policy/example.json"]
+
+[preflight]
+forbid_env = ["EXAMPLE_PROD_TOKEN"]

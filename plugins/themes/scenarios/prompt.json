@@ -1,0 +1,10 @@
+{
+  "name": "a themed word in a prompt changes nothing",
+  "event": "prompt",
+  "input": {
+    "prompt": "show me the wyrd"
+  },
+  "expect": {
+    "decision": "allow"
+  }
+}

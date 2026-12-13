@@ -1,0 +1,7 @@
+{
+  "name": "rita-status",
+  "version": "0.1.0",
+  "description": "rita's state inside Claude Code: a status line (profile, daemon, pending grants, spend vs budget) and a read-only panel of pending grants and recent denies",
+  "license": "MIT",
+  "types": "./types/index.d.ts"
+}

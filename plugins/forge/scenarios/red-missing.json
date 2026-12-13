@@ -1,0 +1,4 @@
+{"name": "seeded red: a pull request that does not exist is an error, not an empty answer", "invoke": "pr",
+ "args": {"repo": "acme/app", "n": 99},
+ "config": {"kind": "fake", "fake_seed": "scenarios/fixtures/forge.json"},
+ "expect": {"ok": false, "error_contains": "not_found"}}

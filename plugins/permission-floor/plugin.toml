@@ -1,0 +1,16 @@
+[plugin]
+name = "permission-floor"
+version = "0.1.0"
+description = "A deterministic floor under tool calls: denies a short list of commands that are never the right move"
+kinds = ["guard"]
+protocol = 1
+
+[run]
+tier = "builtin"
+
+[capabilities]
+events = ["pre_tool"]
+
+[cost]
+context_tokens = 0
+model_calls = "none"

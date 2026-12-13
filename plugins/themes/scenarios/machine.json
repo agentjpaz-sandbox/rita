@@ -1,0 +1,15 @@
+{
+  "name": "machine output is canonical under any theme",
+  "invoke": "render",
+  "args": {
+    "text": "{audit} {policy}",
+    "theme": "metaphysics",
+    "machine": true
+  },
+  "expect": {
+    "ok": true,
+    "result": {
+      "text": "audit policy"
+    }
+  }
+}

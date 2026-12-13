@@ -1,0 +1,30 @@
+{
+  "name": "03-deny-with-grant",
+  "description": "A deny that names a grant: the core turns it into an ask.",
+  "exchange": [
+    {
+      "send": {
+        "v": 1,
+        "id": "1",
+        "event": "pre_tool",
+        "session": "s1",
+        "input": {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "run conformance-grant"
+          },
+          "cwd": "/work"
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": "1",
+        "decision": "deny",
+        "reason": "needs a grant",
+        "rule": "conf-grant",
+        "grant": "conf"
+      }
+    }
+  ]
+}

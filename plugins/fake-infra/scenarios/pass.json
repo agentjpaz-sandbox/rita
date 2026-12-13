@@ -1,0 +1,29 @@
+{
+ "name": "plan on a prod target is always allowed",
+ "invoke": "plan",
+ "args": {
+  "target": "prod",
+  "desired": {}
+ },
+ "config": {
+  "targets": {
+   "dev": {
+    "kind": "fake",
+    "tags": [
+     "dev"
+    ],
+    "state_file": "/nonexistent/rita-fake-infra-scenario.json"
+   },
+   "prod": {
+    "kind": "fake",
+    "tags": [
+     "prod"
+    ],
+    "state_file": "/nonexistent/rita-fake-infra-scenario.json"
+   }
+  }
+ },
+ "expect": {
+  "ok": true
+ }
+}

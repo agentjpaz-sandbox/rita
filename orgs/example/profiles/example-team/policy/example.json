@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "example-no-prod-db",
+      "tool": "^Bash$",
+      "field": "command",
+      "pattern": "\\bpsql\\b.*\\bprod\\b",
+      "decision": "deny",
+      "reason": "The production database is not reachable from agent sessions.",
+      "fix": "Use the read replica."
+    }
+  ]
+}

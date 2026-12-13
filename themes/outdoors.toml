@@ -1,0 +1,47 @@
+# themes/outdoors.toml: the outdoors starter theme. A suggestion to edit.
+# Display only: a theme changes the labels a person reads and the aliases they may type.
+# Terms left out (core, dial, channel, org) show their canonical names.
+
+[theme]
+name = "outdoors"
+title = "Outdoors"
+
+[terms.instance]
+word = "basecamp"
+
+[terms.policy]
+word = "patrol"
+
+[terms.router]
+word = "scout"
+
+[terms.console]
+word = "lodge"
+
+[terms.grant]
+word = "pass"
+
+[terms.profile]
+word = "kit"
+
+[terms.plugin]
+word = "pack"
+
+[terms.agent]
+word = "ranger"
+
+[terms.watch]
+word = "lookout"
+
+[terms.loop]
+word = "trek"
+
+[terms.target]
+word = "post"
+
+[terms.audit]
+word = "trail"
+
+[terms.findings]
+word = "field-notes"
+label = "Field notes"

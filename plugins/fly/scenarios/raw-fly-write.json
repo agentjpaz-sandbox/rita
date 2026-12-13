@@ -1,0 +1,16 @@
+{
+ "name": "seeded red: a raw fly machine destroy asks for raw-fly and names the provider's verbs",
+ "event": "pre_tool",
+ "input": {
+  "tool_name": "Bash",
+  "tool_input": {
+   "command": "flyctl machine destroy 148e000000aaaa --force -a example-batch"
+  }
+ },
+ "expect": {
+  "decision": "ask",
+  "rule": "raw-fly-write",
+  "grant": "raw-fly",
+  "reason_contains": "rita plugin invoke fly plan"
+ }
+}

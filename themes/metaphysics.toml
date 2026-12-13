@@ -1,0 +1,81 @@
+# themes/metaphysics.toml: where the other favoured names live.
+# Display only. With this theme an operator's copy answers to shanti, its record is the wyrd,
+# and the project underneath is still rita.
+# Words considered and left free for personal themes: norn, frith, asha, henad, orlog, maat, wuwei,
+# ananke, egregore, arche, ousia, shunya, purusha, taiji, musubi, aleph, satya, ahimsa.
+
+[theme]
+name = "metaphysics"
+title = "Metaphysics"
+
+[terms.instance]
+word = "shanti"
+origin = "Sanskrit"
+meaning = "Peace"
+acronym = "SHANTI Handles Agents, Not The Inverse"
+
+[terms.audit]
+word = "wyrd"
+origin = "Old English"
+meaning = "The web of what has been done"
+acronym = "Watch Your Robots Decide"
+
+[terms.agent]
+word = "monad"
+origin = "Leibniz"
+meaning = "A self-contained unit kept in step with the others by harmony"
+
+[terms.policy]
+word = "geas"
+origin = "Celtic"
+meaning = "A binding obligation laid on someone"
+
+[terms.grant]
+word = "sigil"
+origin = "Occult"
+meaning = "A mark that carries permission"
+
+[terms.router]
+word = "upaya"
+origin = "Buddhist"
+meaning = "Skilful means: the right method for the situation"
+
+[terms.console]
+word = "akasha"
+origin = "Indian"
+meaning = "The ether in which everything that has happened can be read"
+
+[terms.watch]
+word = "sakshi"
+origin = "Vedantic"
+meaning = "The witness that observes without acting"
+
+[terms.loop]
+word = "samsara"
+origin = "Indian"
+meaning = "The cycle, turned until the work is done"
+
+[terms.profile]
+word = "dharma"
+origin = "Indian"
+meaning = "One's proper role and way of acting"
+
+[terms.plugin]
+word = "tattva"
+origin = "Indian"
+meaning = "A principle of reality; one of many"
+
+[terms.target]
+word = "loka"
+origin = "Indian"
+meaning = "A world or realm"
+
+[terms.findings]
+word = "sutra"
+origin = "Indian"
+meaning = "The thread that holds teachings together"
+
+[terms.org]
+word = "sangha"
+origin = "Buddhist"
+meaning = "The community that practises together"

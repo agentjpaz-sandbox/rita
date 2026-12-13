@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "comment": "Plugin layer of `k3s`, loaded whenever the provider is enabled. Deny-only.",
+  "rules": [
+    {
+      "id": "raw-kubectl-write",
+      "tool": "^Bash$",
+      "field": "argv",
+      "pattern": "^(?:k3s\\s+)?kubectl(?:\\s+--?[\\w.-]+(?:=\\S*|\\s+[^-\\s]\\S*)?)*\\s+(?:apply|create|delete|replace|patch|edit|scale|autoscale|set|label|annotate|taint|drain|cordon|uncordon|exec|run|expose|cp|attach|debug|rollout\\s+(?:restart|undo|pause|resume))(?:\\s|$)",
+      "decision": "deny",
+      "grant": "raw-kubectl",
+      "reason": "A raw kubectl write skips the k3s provider's plan hash, target bounds, infra grant and verify. Use its verbs instead: `rita plugin invoke k3s plan --args '{\"target\": \"<target>\", \"dir\": \"<overlay>\"}'`, then `apply` with the plan's `plan_hash`; for one workload `scale`, `restart`, `exec` or `destroy`.",
+      "fix": "Use the k3s provider's verbs above. Reads (`kubectl get`, `describe`, `logs`, `diff`) are not blocked; to run this exact command, ask the operator for the grant `raw-kubectl`."
+    }
+  ]
+}

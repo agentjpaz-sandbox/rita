@@ -1,0 +1,87 @@
+{
+  "v": 1,
+  "kind": "feedback",
+  "source": "synthetic",
+  "exported_at": "2026-01-05T00:00:00Z",
+  "items": [
+    {
+      "id": "fb-1",
+      "channel": "survey",
+      "text": "Checkout froze after I entered my card. Mail me at pat@example.com",
+      "rating": 1,
+      "page": "/checkout",
+      "tags": [
+        "checkout"
+      ],
+      "at": "2026-01-02T09:00:00Z",
+      "user": {
+        "id": "u-1001",
+        "email": "pat@example.com"
+      }
+    },
+    {
+      "id": "fb-2",
+      "channel": "support",
+      "text": "Payment page spinner never ends, call +1 555 010 0199",
+      "rating": 2,
+      "tags": [
+        "checkout"
+      ],
+      "at": "2026-01-02T11:00:00Z",
+      "user": {
+        "id": "u-1002"
+      }
+    },
+    {
+      "id": "fb-3",
+      "channel": "replay",
+      "text": "User clicks Pay three times, then leaves",
+      "page": "/checkout",
+      "tags": [
+        "checkout"
+      ],
+      "at": "2026-01-03T08:00:00Z"
+    },
+    {
+      "id": "fb-4",
+      "channel": "survey",
+      "text": "Search results ignore filters",
+      "rating": 2,
+      "tags": [
+        "search"
+      ],
+      "at": "2026-01-03T10:00:00Z",
+      "user": {
+        "id": "u-1003",
+        "email": "sam@example.com"
+      }
+    },
+    {
+      "id": "fb-5",
+      "channel": "survey",
+      "text": "Search is slow",
+      "rating": 3,
+      "tags": [
+        "search"
+      ],
+      "at": "2026-01-04T10:00:00Z"
+    },
+    {
+      "id": "fb-6",
+      "channel": "funnel",
+      "text": "38% drop between cart and payment",
+      "page": "/cart",
+      "at": "2026-01-04T12:00:00Z"
+    },
+    {
+      "id": "fb-7",
+      "channel": "survey",
+      "text": "Love the new dashboard",
+      "rating": 5,
+      "tags": [
+        "dashboard"
+      ],
+      "at": "2026-01-04T13:00:00Z"
+    }
+  ]
+}

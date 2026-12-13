@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "comment": "Plugin layer of `compose`, loaded whenever the provider is enabled. Deny-only.",
+  "rules": [
+    {
+      "id": "raw-docker-write",
+      "tool": "^Bash$",
+      "field": "argv",
+      "pattern": "^docker(?:\\s+--?[\\w.-]+(?:=\\S*|\\s+[^-\\s]\\S*)?)*\\s+(?:run|exec|rm|stop|kill|restart|start|update|rename|pause|unpause|create|cp|commit|container\\s+(?:run|exec|rm|stop|kill|restart|start|update|rename|pause|unpause|create|cp|commit|prune)|(?:system|container|volume|network)\\s+prune|(?:volume|network)\\s+(?:rm|create)|network\\s+(?:connect|disconnect)|compose(?:\\s+--?[\\w.-]+(?:=\\S*|\\s+[^-\\s]\\S*)?)*\\s+(?:up|down|rm|stop|kill|restart|start|exec|run|create|pause|unpause|scale|cp|watch))(?:\\s|$)|^docker-compose(?:\\s+--?[\\w.-]+(?:=\\S*|\\s+[^-\\s]\\S*)?)*\\s+(?:up|down|rm|stop|kill|restart|start|exec|run|create|pause|unpause|scale|cp)(?:\\s|$)",
+      "decision": "deny",
+      "grant": "raw-docker",
+      "reason": "A raw docker or docker compose write skips the compose provider's plan hash, published-port check, infra grant and verify. Use `rita deploy single --target <target>`, or the provider's verbs: `rita plugin invoke compose plan --args '{\"target\": \"<target>\"}'`, then `apply` with the plan's `plan_hash`; for one service `scale`, `restart`, `exec` or `destroy`.",
+      "fix": "Use the compose provider as above. Reads (`docker ps`, `docker logs`, `docker compose ps`) and `docker build` are not blocked; to run this exact command, ask the operator for the grant `raw-docker`."
+    }
+  ]
+}

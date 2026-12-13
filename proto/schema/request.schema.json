@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rita/proto/v1/request.schema.json",
+  "title": "Event request (core to plugin)",
+  "type": "object",
+  "required": [
+    "v",
+    "event"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "v": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "description": "Opaque. The reply echoes it."
+    },
+    "event": {
+      "enum": [
+        "session_start",
+        "prompt",
+        "pre_tool",
+        "post_tool",
+        "session_end"
+      ]
+    },
+    "session": {
+      "type": "string"
+    },
+    "input": {
+      "type": "object",
+      "description": "The event's payload. See proto/README.md for the fields of each event."
+    },
+    "decision": {
+      "$ref": "decision.v1.schema.json",
+      "description": "The session's current decision/v1 record, when a router produced one."
+    }
+  }
+}

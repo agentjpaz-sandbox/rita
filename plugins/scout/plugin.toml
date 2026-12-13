@@ -1,0 +1,27 @@
+[plugin]
+name = "scout"
+version = "0.1.0"
+description = "Layered router: classes, rules, proven runs, nearest episodes and a default, as a decision/v1 hint"
+kinds = ["router"]
+protocol = 1
+
+[run]
+tier = "warm"
+command = ["python3", "main.py"]
+transport = "stdio"
+deadline_ms = 250
+
+[capabilities]
+events = ["prompt"]
+store = true
+
+[cost]
+context_tokens = 80
+model_calls = "none"
+
+[actions.decide]
+description = "Route one task: args {task, strategy?}; returns the decision/v1 record and the context it would add"
+
+[actions.eval]
+description = "Run the scenario rig with the fake model: args {only?}; returns per-scenario scores"
+deadline_ms = 60000

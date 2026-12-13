@@ -1,0 +1,18 @@
+[plugin]
+name = "fake-router"
+version = "0.1.0"
+description = "Test fixture: a scripted router. Tags in the prompt make it crash or stall"
+kinds = ["router"]
+protocol = 1
+
+[run]
+tier = "warm"
+command = ["python3", "main.py"]
+deadline_ms = 250
+
+[capabilities]
+events = ["prompt"]
+
+[cost]
+context_tokens = 20
+model_calls = "none"

@@ -1,0 +1,76 @@
+name: check
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["docs/**", "**/*.md"]
+  pull_request:
+    # A change to docs alone runs nothing.
+    paths-ignore: ["docs/**", "**/*.md"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Rust toolchain
+        run: rustup toolchain install stable --profile minimal --component rustfmt,clippy && rustup default stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+      - run: make setup
+      # Everything is behind this one target, so CI and a laptop cannot disagree. The perf budgets
+      # are enforced here; the regression-vs-baseline trend check runs in its own job below.
+      - run: make check
+        env:
+          RITA_PERF_TREND: "0"
+          # The private names the identifier checks look for. The public repository holds none in its
+          # tree; they come from secrets (empty in a fork's pull request, which then checks only the
+          # neutral planted word). The private repository also has tools/ratchets.private.json.
+          RITA_ORG_DENYLIST: ${{ secrets.RITA_ORG_DENYLIST }}
+          RITA_PRIVATE_WORDS: ${{ secrets.RITA_PRIVATE_WORDS }}
+
+  # Advisory: shared runners are too noisy for a 15% trend check to block (it failed on main with no
+  # change to the code measured). The budgets in `check` still block. A regression shows as a warning
+  # on the run; check it on a quiet machine with `make perf-trend FULL=1`.
+  perf-trend:
+    # Main only: advisory, and about 3 billed minutes a run.
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Rust toolchain
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+      - run: make setup
+      - name: make perf-trend (advisory)
+        id: trend
+        continue-on-error: true
+        run: make perf-trend
+      - name: Report a regression
+        if: steps.trend.outcome == 'failure'
+        run: echo "::warning title=perf-trend::Slower than the baseline by more than 15% on this runner. Advisory only; confirm on a quiet machine with make perf-trend FULL=1."

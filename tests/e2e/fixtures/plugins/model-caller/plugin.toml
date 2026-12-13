@@ -1,0 +1,19 @@
+[plugin]
+name = "model-caller"
+version = "0.1.0"
+description = "Test fixture: reports a model call to the core's meter when a command carries a tag"
+kinds = ["guard"]
+protocol = 1
+
+[run]
+tier = "warm"
+command = ["python3", "main.py"]
+deadline_ms = 1000
+
+[capabilities]
+events = ["pre_tool"]
+meter = true
+
+[cost]
+context_tokens = 0
+model_calls = "one per tagged command (reported, not made)"

@@ -1,0 +1,21 @@
+[package]
+name = "rita-gate"
+description = "The rita merge gate: rule evaluation over review receipts and a forge, with a commit status as its public answer"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+rita-forge = { path = "../../forge/rust" }
+rita-sdk.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+ed25519-compact.workspace = true
+libc = "0.2"
+
+
+[[bin]]
+name = "rita-gate"
+path = "src/main.rs"

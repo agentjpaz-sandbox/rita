@@ -1,0 +1,16 @@
+{
+ "name": "seeded red: a raw docker compose up asks for raw-docker and names rita deploy single",
+ "event": "pre_tool",
+ "input": {
+  "tool_name": "Bash",
+  "tool_input": {
+   "command": "docker compose -f deploy/single/compose.yml up -d"
+  }
+ },
+ "expect": {
+  "decision": "ask",
+  "rule": "raw-docker-write",
+  "grant": "raw-docker",
+  "reason_contains": "rita deploy single"
+ }
+}

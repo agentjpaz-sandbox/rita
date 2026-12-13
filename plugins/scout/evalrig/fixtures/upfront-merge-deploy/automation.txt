@@ -1,0 +1,7 @@
+automation example-org/demo-app (synthetic)
+  merge    ask    (default)
+  deploy   ask    (default)
+  cleanup  auto   (org)
+  push     ask    (default)
+  review   off
+Always ask first: access changes, deleting data or cloud resources, anything needing an operator sign-in.

@@ -1,0 +1,55 @@
+{
+  "name": "13-bad-input",
+  "description": "A line that is not JSON and an unknown protocol version are error replies.",
+  "exchange": [
+    {
+      "send_raw": "this is not json"
+    },
+    {
+      "expect": {
+        "error": {
+          "code": "bad_request"
+        }
+      }
+    },
+    {
+      "send": {
+        "v": 2,
+        "id": "7",
+        "event": "prompt",
+        "input": {
+          "prompt": "x"
+        }
+      },
+      "schema": false
+    },
+    {
+      "expect": {
+        "id": "7",
+        "error": {
+          "code": "unsupported_version"
+        }
+      }
+    },
+    {
+      "send": {
+        "v": 1,
+        "id": "8",
+        "event": "pre_tool",
+        "session": "s1",
+        "input": {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "ls"
+          },
+          "cwd": "/work"
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": "8"
+      }
+    }
+  ]
+}

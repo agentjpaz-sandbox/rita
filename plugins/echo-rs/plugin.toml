@@ -1,0 +1,20 @@
+[plugin]
+name = "echo-rs"
+version = "0.1.0"
+description = "Example warm-tier guard written with the Rust SDK"
+kinds = ["guard"]
+protocol = 1
+
+[run]
+tier = "warm"
+# Built by `cargo build --release`; an installed copy would point at its own bin/ directory.
+command = ["../../target/release/echo-rs"]
+transport = "stdio"
+deadline_ms = 250
+
+[capabilities]
+events = ["session_start", "pre_tool"]
+
+[cost]
+context_tokens = 10
+model_calls = "none"

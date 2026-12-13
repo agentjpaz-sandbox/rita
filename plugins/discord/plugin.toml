@@ -1,0 +1,30 @@
+[plugin]
+name = "discord"
+version = "0.1.0"
+description = "Sends notices and grant asks to a Discord channel and reads operators' replies by polling; outbound HTTPS only"
+kinds = ["channel"]
+protocol = 1
+
+[run]
+tier = "on_demand"
+command = ["python3", "main.py"]
+transport = "stdio"
+
+[capabilities]
+events = []
+secrets = ["discord:bot"]
+network = ["discord.com"]        # outbound HTTPS only; no gateway socket, the plugin never listens
+store = true
+
+[cost]
+context_tokens = 0
+model_calls = "none"
+
+[actions."channel.send"]
+description = "Post a notice or a grant ask (pending grant, deny, gate verdict, on-call alert)"
+writes = true
+deadline_ms = 30000
+
+[actions."channel.poll"]
+description = "Read replies to one ask; returns an answer only from an allow-listed operator who replied to the ask with its one-time code"
+deadline_ms = 30000

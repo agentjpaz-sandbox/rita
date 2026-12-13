@@ -1,0 +1,1 @@
+{"name": "the price table loads and names its as_of date", "invoke": "prices", "args": {}, "expect": {"ok": true}}

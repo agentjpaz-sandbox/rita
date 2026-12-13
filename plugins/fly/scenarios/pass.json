@@ -1,0 +1,32 @@
+{
+ "name": "a batch plan needs no grant and creates nothing",
+ "invoke": "plan",
+ "args": {
+  "target": "prod",
+  "batch": {
+   "image": "registry.example.com/job:1",
+   "vm_size": "shared-cpu-1x",
+   "region": "ams",
+   "ttl_seconds": 900,
+   "name": "job-1"
+  }
+ },
+ "config": {
+  "targets": {
+   "prod": {
+    "kind": "fly",
+    "tags": [
+     "prod"
+    ],
+    "app": "example-batch",
+    "token_file": "/nonexistent/token",
+    "allowed_sizes": [
+     "shared-cpu-1x"
+    ]
+   }
+  }
+ },
+ "expect": {
+  "ok": true
+ }
+}

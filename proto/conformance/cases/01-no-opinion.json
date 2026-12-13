@@ -1,0 +1,64 @@
+{
+  "name": "01-no-opinion",
+  "description": "An event the plugin has nothing to say about gets an empty reply that echoes the id.",
+  "exchange": [
+    {
+      "send": {
+        "v": 1,
+        "id": "1",
+        "event": "pre_tool",
+        "session": "s1",
+        "input": {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "ls -la"
+          },
+          "cwd": "/work"
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": "1"
+      }
+    },
+    {
+      "send": {
+        "v": 1,
+        "id": "2",
+        "event": "post_tool",
+        "session": "s1",
+        "input": {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "ls"
+          },
+          "tool_response": {
+            "exit_code": 0
+          }
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": "2"
+      }
+    },
+    {
+      "send": {
+        "v": 1,
+        "id": "3",
+        "event": "session_end",
+        "session": "s1",
+        "input": {
+          "reason": "exit"
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": "3"
+      }
+    }
+  ]
+}

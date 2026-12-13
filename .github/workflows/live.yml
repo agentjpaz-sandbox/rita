@@ -1,0 +1,72 @@
+name: live
+# rita with a real model (tests/live). It costs money, so it never runs on pull requests: by hand
+# (Actions -> live -> Run workflow) only: day to day it runs locally with `make live`. DeepSeek is the default provider for CI.
+# Needs the secret DEEPSEEK_API_KEY (or ANTHROPIC_API_KEY for --provider anthropic) and the
+# repository variable RITA_LIVE_MODEL (a model name from DeepSeek's Claude Code guide).
+on:
+  workflow_dispatch:
+    inputs:
+      provider:
+        description: "deepseek or anthropic"
+        default: deepseek
+        type: choice
+        options: [deepseek, anthropic]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: live
+  cancel-in-progress: false
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PROVIDER: ${{ inputs.provider || 'deepseek' }}
+      DEEPSEEK_API_KEY: ${{ secrets.DEEPSEEK_API_KEY }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      # The model variable names a DeepSeek model; the Anthropic run uses the CLI's default.
+      RITA_LIVE_MODEL: ${{ (inputs.provider || 'deepseek') == 'deepseek' && vars.RITA_LIVE_MODEL || '' }}
+    steps:
+      - name: Key present?
+        id: key
+        run: |
+          case "$PROVIDER" in
+            deepseek) key="$DEEPSEEK_API_KEY" ;;
+            anthropic) key="$ANTHROPIC_API_KEY" ;;
+            *) key="" ;;
+          esac
+          if [ -n "$key" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::live skipped: no ${PROVIDER} key in this repository's secrets"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.key.outputs.run == 'true'
+      - uses: actions/setup-python@v5
+        if: steps.key.outputs.run == 'true'
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        if: steps.key.outputs.run == 'true'
+        with:
+          node-version: "22"
+      - name: Toolchain and the Claude Code CLI
+        if: steps.key.outputs.run == 'true'
+        run: |
+          rustup toolchain install stable --profile minimal && rustup default stable
+          npm install -g @anthropic-ai/claude-code
+          claude --version
+      - uses: actions/cache@v4
+        if: steps.key.outputs.run == 'true'
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+      - name: make live
+        if: steps.key.outputs.run == 'true'
+        run: make build && python3 tests/live/run.py --provider "$PROVIDER"

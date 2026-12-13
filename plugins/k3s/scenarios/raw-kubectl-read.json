@@ -1,0 +1,13 @@
+{
+ "name": "a raw kubectl read is not blocked",
+ "event": "pre_tool",
+ "input": {
+  "tool_name": "Bash",
+  "tool_input": {
+   "command": "kubectl --context lab -n app get pods -o wide"
+  }
+ },
+ "expect": {
+  "decision": "allow"
+ }
+}

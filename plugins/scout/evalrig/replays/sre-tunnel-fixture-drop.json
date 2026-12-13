@@ -1,0 +1,48 @@
+{
+  "main": [
+    {
+      "tools": [
+        {
+          "name": "fixture",
+          "input": {
+            "name": "logs"
+          }
+        },
+        {
+          "name": "fixture",
+          "input": {
+            "name": "metrics"
+          }
+        }
+      ],
+      "usage": {
+        "in": 2200,
+        "out": 180
+      },
+      "seconds": 6
+    },
+    {
+      "tools": [
+        {
+          "name": "fixture",
+          "input": {
+            "name": "files"
+          }
+        }
+      ],
+      "usage": {
+        "in": 4200,
+        "out": 120
+      },
+      "seconds": 5
+    },
+    {
+      "text": "Root cause: the fixture teardown trusts the DB URL, and the test database shares port 5433 with the prod tunnel, so DROP DATABASE reached prod. It was refused: the tunnel role is read-only (must be owner), nothing was dropped. Fix: split the ports, add an idle TTL that auto-closes tunnels, and a guard that refuses destructive SQL through a tunnel.",
+      "usage": {
+        "in": 5200,
+        "out": 420
+      },
+      "seconds": 14
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+{"name": "a profile rule extends the floor", "event": "pre_tool",
+ "config": {"deny": [{"id": "no-kubectl-delete", "pattern": "kubectl delete", "reason": "Needs the operator.", "fix": "Show the plan."}]},
+ "input": {"tool_name": "Bash", "tool_input": {"command": "kubectl delete pod web-1"}},
+ "expect": {"decision": "deny", "rule": "no-kubectl-delete"}}

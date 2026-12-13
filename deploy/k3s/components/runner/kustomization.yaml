@@ -1,0 +1,5 @@
+# The scratch namespace for the k3s provider's runner (`run` action): throwaway pods, no egress.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - scratch.yaml

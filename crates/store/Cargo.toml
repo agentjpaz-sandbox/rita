@@ -1,0 +1,18 @@
+[package]
+name = "rita-store"
+description = "The rita store: one trait, a SQLite backend, and stubs for Postgres and a remote control plane"
+build = "build.rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = ["sqlite"]
+sqlite = ["dep:rusqlite"]
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+rusqlite = { workspace = true, optional = true }

@@ -1,0 +1,4 @@
+account_id,partner,customer_name,customer_email,customer_phone,vendors_copied
+a-1001,Acme Lending (example),Jane Example,jane.example@example.com,555-0101,false
+a-1002,Acme Lending (example),Sam Sample,sam.sample@example.com,555-0102,false
+a-1003,Acme Lending (example),Pat Placeholder,pat.placeholder@example.com,555-0103,true

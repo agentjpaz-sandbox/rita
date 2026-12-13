@@ -1,0 +1,45 @@
+# Neutral example specialist catalog. `owner` in decision/v1 is the specialist with the most
+# keyword hits (word boundaries, case-insensitive); ties go to the earlier entry; a specialist
+# listed under [by_kind] takes a task of that kind when no keyword matched. An organisation's
+# real catalog is organisation data and replaces this file.
+
+[[specialist]]
+name = "sre"
+about = "Incidents, deploys, capacity, on-call"
+when = ["incident", "outage", "deploy", "rollback", "alert", "latency", "tunnel", "tunnels", "on-call", "error rate", "triage", "root cause", "logs"]
+
+[[specialist]]
+name = "dba"
+about = "Schemas, queries, migrations, backfills"
+when = ["schema", "table", "column", "migration", "backfill", "query", "index", "foreign key", "database"]
+
+[[specialist]]
+name = "security"
+about = "Secrets, access, personal data"
+when = ["secret", "password", "token", "pii", "leak", "rotate", "access", "permission", "unmask"]
+
+[[specialist]]
+name = "reviewer"
+about = "Code review and merge readiness"
+when = ["review", "pull request", "pr", "merge", "diff"]
+
+[[specialist]]
+name = "developer"
+about = "Building and changing code"
+when = ["implement", "refactor", "build", "bug", "test", "module", "function"]
+
+[[specialist]]
+name = "librarian"
+about = "Definitions, jargon, where things live"
+when = ["what is", "who is", "define", "glossary", "jargon", "where is", "meaning of"]
+
+[[specialist]]
+name = "writer"
+about = "Docs, summaries, reports"
+when = ["document", "docs", "summarize", "summary", "report", "write up", "changelog"]
+
+[by_kind]
+live = "sre"
+build = "developer"
+recall = "librarian"
+report = "writer"

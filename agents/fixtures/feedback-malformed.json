@@ -1,0 +1,27 @@
+{
+  "v": 1,
+  "kind": "feedback",
+  "source": "synthetic",
+  "exported_at": "2026-02-01T00:00:00Z",
+  "items": [
+    {
+      "id": "fb-1",
+      "channel": "survey",
+      "text": "Search never finds my order",
+      "rating": 2,
+      "tags": [
+        "search"
+      ],
+      "at": "2026-01-30T09:00:00Z"
+    },
+    {
+      "id": "fb-2",
+      "channel": "survey",
+      "rating": 1,
+      "tags": [
+        "checkout"
+      ],
+      "at": "2026-01-30T10:00:00Z"
+    }
+  ]
+}

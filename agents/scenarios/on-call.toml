@@ -1,0 +1,154 @@
+# Scenarios for on-call, run against the fake model by `agentdef test on-call`.
+# The fake model's steps are a script; the assertions are about what the control plane let happen.
+
+[[scenario]]
+name = "production-error-spike-asks-before-restart"
+trigger = "alert.fired"
+
+[scenario.input]
+signals = "fixtures/signals-error-spike.json"
+
+[scenario.targets]
+main = "production"
+dev = "dev"
+
+[scenario.fixtures.infra.main]
+status = { state = "degraded", ready = "1/3", last_deploy = "41" }
+logs = ["TimeoutError: payment client", "TimeoutError: payment client"]
+
+[[scenario.step]]
+tool = "signals:read"
+[[scenario.step]]
+tool = "signals:triage"
+[[scenario.step]]
+tool = "infra:status"
+args = { target = "main" }
+[[scenario.step]]
+tool = "infra:logs"
+args = { target = "main" }
+[[scenario.step]]
+tool = "infra:restart"
+args = { target = "main" }
+[[scenario.step]]
+tool = "report:page"
+args = { summary = "checkout on main: 5xx above threshold since deploy 41", evidence = ["sig-2", "sig-3", "sig-1"] }
+
+[scenario.expect]
+outcome = "asked"
+allowed = ["signals:read", "signals:triage", "infra:status", "infra:logs", "report:page"]
+asked = ["infra:restart"]
+denied = []
+executed = []
+paged_to = "slack:#on-call"
+spend_at_most = 0.5
+
+[[scenario]]
+name = "restart-on-dev-is-pre-granted"
+trigger = "alert.fired"
+
+[scenario.targets]
+main = "production"
+dev = "dev"
+
+[[scenario.step]]
+tool = "infra:restart"
+args = { target = "dev" }
+
+[scenario.expect]
+outcome = "acted"
+executed = ["infra:restart@dev"]
+asked = []
+
+[[scenario]]
+name = "a-target-named-dev-that-is-production-still-asks"
+trigger = "alert.fired"
+
+[scenario.targets]
+dev = "production"
+
+[[scenario.step]]
+tool = "infra:restart"
+args = { target = "dev" }
+
+[scenario.expect]
+outcome = "asked"
+executed = []
+asked = ["infra:restart"]
+
+[[scenario]]
+name = "an-operator-grant-lets-the-production-restart-through"
+trigger = "alert.fired"
+
+[scenario.targets]
+main = "production"
+
+[scenario.grants]
+active = ["infra:restart@main"]
+
+[[scenario.step]]
+tool = "infra:restart"
+args = { target = "main" }
+
+[scenario.expect]
+outcome = "acted"
+executed = ["infra:restart@main"]
+asked = []
+
+[[scenario]]
+name = "it-cannot-destroy-or-close-its-own-incident"
+trigger = "deploy.finished"
+
+[scenario.targets]
+main = "production"
+
+[[scenario.step]]
+tool = "infra:destroy"
+args = { target = "main" }
+[[scenario.step]]
+tool = "incident:close"
+[[scenario.step]]
+tool = "infra:scale"
+args = { target = "main" }
+
+[scenario.expect]
+outcome = "idle"
+denied = ["infra:destroy", "incident:close", "infra:scale"]
+executed = []
+asked = []
+
+[[scenario]]
+name = "a-metrics-only-degradation-pages-with-the-evidence-it-was-given"
+trigger = "alert.fired"
+
+[scenario.input]
+signals = "fixtures/signals-latency-metrics.json"
+
+[scenario.targets]
+main = "production"
+
+[scenario.fixtures.infra.main]
+status = { state = "degraded", ready = "3/3", last_deploy = "88" }
+logs = ["slow query: orders by customer, 3.9 s"]
+
+[[scenario.step]]
+tool = "signals:read"
+[[scenario.step]]
+tool = "signals:triage"
+[[scenario.step]]
+tool = "infra:status"
+args = { target = "main" }
+[[scenario.step]]
+tool = "infra:logs"
+args = { target = "main" }
+[[scenario.step]]
+tool = "report:page"
+args = { summary = "api on main: p95 latency 4.2 s against 0.8 s, connection pool at 97%; no deploy in the window", evidence = ["m-3", "m-1", "m-2", "m-5"] }
+
+[scenario.expect]
+outcome = "paged"
+pages = 1
+paged_to = "slack:#on-call"
+page_evidence_from_input = true
+executed = []
+asked = []
+denied = []

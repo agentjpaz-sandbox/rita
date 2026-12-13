@@ -1,0 +1,45 @@
+[plugin]
+name = "headroom"
+version = "0.1.0"
+description = "Router: picks a model pool by live headroom. Missing or stale readings are never headroom. Shadow by default"
+kinds = ["router"]
+protocol = 1
+
+[run]
+tier = "on_demand"
+command = ["python3", "main.py"]
+transport = "stdio"
+deadline_ms = 1000
+
+[capabilities]
+events = ["prompt"]
+store = true
+
+[cost]
+context_tokens = 0
+model_calls = "none"
+
+[actions.decide]
+description = "Decide a pool and model for a task kind and record the decision; returns the decision/v1 record and whether to apply it"
+
+[actions.status]
+description = "Current mode, every pool's capacity reading and every live availability latch"
+
+[actions.decisions]
+description = "The most recent decision records"
+
+[actions.latch_set]
+description = "Mark an engine limited or degraded until a time (operator or probe)"
+writes = true
+
+[actions.latch_clear]
+description = "Remove an engine's latch"
+writes = true
+
+[actions.note_success]
+description = "Report a successful dispatch; clears a degraded latch, or a limited one when it was the canary"
+writes = true
+
+[actions.note_failure]
+description = "Report a failed dispatch with its error tail; a recognised limit signature latches the engine"
+writes = true

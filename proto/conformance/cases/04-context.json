@@ -1,0 +1,24 @@
+{
+  "name": "04-context",
+  "description": "Context on session start.",
+  "exchange": [
+    {
+      "send": {
+        "v": 1,
+        "id": "1",
+        "event": "session_start",
+        "session": "s1",
+        "input": {
+          "cwd": "/work",
+          "agent": "fake"
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": "1",
+        "context": "conformance plugin loaded"
+      }
+    }
+  ]
+}

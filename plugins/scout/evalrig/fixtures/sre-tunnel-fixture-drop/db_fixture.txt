@@ -1,0 +1,5 @@
+# test/support/db_fixture  (synthetic)
+# The test DB target comes from APP_TEST_DB_URL, default host=localhost port=5433 dbname=app_test user=app_test.
+setup_all(url):    run_sql(url, "CREATE DATABASE app_test")
+# Teardown trusts the URL's database name and host; it never checks that the port is the local test server.
+teardown_all(url): run_sql(url, "DROP DATABASE IF EXISTS " + database_name(url))

@@ -1,0 +1,39 @@
+#!/bin/sh
+# A stand-in for the tailscale CLI, for tests. Put this directory first on PATH or point
+# RITA_TAILSCALE_CMD at this file. Documentation addresses only.
+#
+#   tailscale ip                  prints STUB_TAILSCALE_IPS (default: 100.64.0.10 and fd7a:115c:a1e0::10),
+#                                 one per line. STUB_TAILSCALE_IPS=none prints nothing; =down exits 1.
+#   tailscale whois --json <ip>   100.64.0.11 alice@example.com (node laptop)
+#                                 100.64.0.12 mallory@example.com (node other)
+#                                 100.64.0.13 a tagged node, tag:ops, no user
+#                                 100.64.0.14 answers with something that is not whois JSON
+#                                 100.64.0.15 never answers (sleeps)
+#                                 anything else: exit 1
+# Every call is appended to STUB_TAILSCALE_LOG when that is set.
+[ -n "$STUB_TAILSCALE_LOG" ] && echo "$*" >> "$STUB_TAILSCALE_LOG"
+case "$1" in
+ip)
+    case "${STUB_TAILSCALE_IPS-default}" in
+    default) printf '100.64.0.10\nfd7a:115c:a1e0::10\n' ;;
+    none) ;;
+    down) echo "Tailscale is stopped." >&2; exit 1 ;;
+    *) printf '%s\n' $STUB_TAILSCALE_IPS ;;
+    esac
+    ;;
+whois)
+    [ "$2" = "--json" ] || { echo "stub: only whois --json is supported" >&2; exit 2; }
+    case "$3" in
+    100.64.0.11) echo '{"Node":{"ComputedName":"laptop","Tags":null},"UserProfile":{"LoginName":"alice@example.com","DisplayName":"Alice"}}' ;;
+    100.64.0.12) echo '{"Node":{"ComputedName":"other","Tags":null},"UserProfile":{"LoginName":"mallory@example.com","DisplayName":"Mallory"}}' ;;
+    100.64.0.13) echo '{"Node":{"ComputedName":"ops-box","Tags":["tag:ops"]},"UserProfile":{"LoginName":"","DisplayName":"Tagged Devices"}}' ;;
+    100.64.0.14) echo 'peer not found, try again' ;;
+    100.64.0.15) exec sleep 30 ;;
+    *) echo "peer not found" >&2; exit 1 ;;
+    esac
+    ;;
+*)
+    echo "stub: unsupported: $*" >&2
+    exit 2
+    ;;
+esac

@@ -1,0 +1,369 @@
+//! Deny-only layered policy.
+//!
+//! Rules live in four layers: core, profile, plugin, control plane. Every layer is evaluated and
+//! the strictest answer wins, so a lower layer can add a rule but can never remove or loosen one
+//! from above. The only decision a rule can carry is `deny`; a rule that names a `grant` is a deny
+//! the operator may lift, which the engine turns into an ask.
+
+use crate::profile::Switch;
+use regex::Regex;
+use rita_sdk::{EventKind, Request};
+use serde::Deserialize;
+use serde_json::Value;
+use std::collections::BTreeMap;
+
+pub const CORE_POLICY: &str = include_str!("../data/policy.json");
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum Layer {
+    Core,
+    Profile,
+    Plugin,
+    ControlPlane,
+}
+
+impl Layer {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Layer::Core => "core",
+            Layer::Profile => "profile",
+            Layer::Plugin => "plugin",
+            Layer::ControlPlane => "control_plane",
+        }
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct RawRule {
+    id: String,
+    #[serde(default)]
+    event: Option<String>,
+    #[serde(default)]
+    tool: Option<String>,
+    #[serde(default)]
+    field: Option<String>,
+    #[serde(default)]
+    pattern: Option<String>,
+    decision: String,
+    #[serde(default)]
+    reason: String,
+    #[serde(default)]
+    fix: Option<String>,
+    #[serde(default)]
+    grant: Option<String>,
+}
+
+/// What the virtual field `argv` is matched against: one line per simple command of a shell
+/// command line, as `program arg arg ...` with quotes removed, the program's directory dropped and
+/// wrappers (`sudo`, `env X=1`) skipped. `bash -c '...'` and `eval` are looked into. A pattern
+/// anchored with `^` therefore matches the program that runs, not text that mentions it.
+pub fn argv_lines(command: &str) -> Vec<String> {
+    let mut lines = Vec::new();
+    for words in rita_sdk::shell::simple_commands(command) {
+        let Some(at) = rita_sdk::shell::program_index(&words) else { continue };
+        // Behind a wrapper the program may sit after the wrapper's own arguments (`env -u X prog`),
+        // so the next few words are each tried as the program too.
+        let last = if at == 0 { at } else { (at + 4).min(words.len() - 1) };
+        for i in at..=last {
+            let base = words[i].rsplit('/').next().unwrap_or(&words[i]);
+            lines.push(
+                std::iter::once(base).chain(words[i + 1..].iter().map(String::as_str)).collect::<Vec<_>>().join(" "),
+            );
+        }
+    }
+    lines
+}
+
+#[derive(Deserialize)]
+struct RawFile {
+    rules: Vec<RawRule>,
+}
+
+/// One compiled rule.
+#[derive(Debug, Clone)]
+pub struct Rule {
+    pub id: String,
+    pub layer: Layer,
+    /// Where the rule came from: `core`, a profile name or a plugin name.
+    pub source: String,
+    pub event: EventKind,
+    tool: Option<Regex>,
+    pub field: Option<String>,
+    pattern: Option<Regex>,
+    pub reason: String,
+    pub fix: Option<String>,
+    pub grant: Option<String>,
+    /// Hash of the rule as written, for `inspect` and drift reports.
+    pub hash: String,
+}
+
+impl Rule {
+    fn matches(&self, req: &Request, argv: &std::cell::OnceCell<Vec<String>>) -> bool {
+        if self.event != req.event {
+            return false;
+        }
+        if let Some(tool) = &self.tool {
+            if !tool.is_match(req.tool_name()) {
+                return false;
+            }
+        }
+        let Some(pattern) = &self.pattern else { return true };
+        let scope = if req.event == EventKind::Prompt { &req.input } else { req.tool_input() };
+        match &self.field {
+            // The command is split once per event, however many rules read its argv.
+            Some(f) if f == "argv" => argv
+                .get_or_init(|| argv_lines(scope.get("command").and_then(Value::as_str).unwrap_or_default()))
+                .iter()
+                .any(|l| pattern.is_match(l)),
+            Some(f) => match scope.get(f) {
+                Some(Value::String(s)) => pattern.is_match(s),
+                Some(Value::Null) | None => pattern.is_match(""),
+                Some(v) => pattern.is_match(&v.to_string()),
+            },
+            None => pattern.is_match(&scope.to_string()),
+        }
+    }
+}
+
+/// Parse and compile one policy file for a layer. Errors name the rule, the field and the fix.
+pub fn parse(json: &str, layer: Layer, source: &str) -> Result<Vec<Rule>, String> {
+    let file: RawFile = serde_json::from_str(json).map_err(|e| format!("policy {source}: {e}"))?;
+    let mut out = Vec::with_capacity(file.rules.len());
+    for r in file.rules {
+        let at = format!("policy {source}: rule {:?}", r.id);
+        if r.id.is_empty() {
+            return Err(format!("policy {source}: a rule has no id. Fix: give every rule a unique `id`."));
+        }
+        if r.decision != "deny" {
+            return Err(format!(
+                "{at}: decision {:?} is not allowed. Policy is deny-only: a layer can add a denial, never an \
+                 allowance. Fix: use \"deny\", add `grant` for a deny the operator may lift, or remove the rule.",
+                r.decision
+            ));
+        }
+        let event = match r.event.as_deref() {
+            None => EventKind::PreTool,
+            Some(e) => EventKind::parse(e)
+                .filter(|e| e.blocking())
+                .ok_or_else(|| format!("{at}: event {e:?}. Fix: use \"pre_tool\" or \"prompt\"."))?,
+        };
+        let compile = |what: &str, p: &Option<String>| -> Result<Option<Regex>, String> {
+            p.as_deref()
+                .map(|p| {
+                    Regex::new(p).map_err(|e| format!("{at}: {what} does not compile: {e}. Fix: correct the regex."))
+                })
+                .transpose()
+        };
+        let hash = crate::util::sha256_hex(
+            format!("{}|{:?}|{:?}|{:?}|{:?}|{:?}", r.id, r.event, r.tool, r.field, r.pattern, r.grant).as_bytes(),
+        );
+        out.push(Rule {
+            tool: compile("tool", &r.tool)?,
+            pattern: compile("pattern", &r.pattern)?,
+            field: r.field.or_else(|| (event == EventKind::Prompt).then(|| "prompt".to_string())),
+            id: r.id,
+            layer,
+            source: source.to_string(),
+            event,
+            reason: r.reason,
+            fix: r.fix,
+            grant: r.grant,
+            hash: hash[..16].to_string(),
+        });
+    }
+    Ok(out)
+}
+
+/// The difference between two sets of policy facts, one line each, with whether the line loosens.
+/// A removed fact loosens, an added one never does. A changed switch loosens when it moves down,
+/// a changed budget when it goes up, and any other change counts as loosening: the core cannot
+/// tell a narrower rule from a wider one.
+pub fn diff(old: &BTreeMap<String, String>, new: &BTreeMap<String, String>) -> Vec<(String, bool)> {
+    let mut out = Vec::new();
+    for (k, a) in old {
+        let looser = match new.get(k) {
+            Some(b) if a == b => continue,
+            Some(b) if k.ends_with("switch") || k.starts_with("switch ") => Switch::parse(b) < Switch::parse(a),
+            Some(b) if k.starts_with("dial budget_") => {
+                !matches!((a.parse::<f64>(), b.parse::<f64>()), (Ok(a), Ok(b)) if b <= a)
+            }
+            _ => true,
+        };
+        out.push((
+            new.get(k).map_or(format!("removed: {k} (was {a})"), |b| format!("changed: {k}: {a} -> {b}")),
+            looser,
+        ));
+    }
+    out.extend(new.iter().filter(|(k, _)| !old.contains_key(*k)).map(|(k, b)| (format!("added: {k} = {b}"), false)));
+    out
+}
+
+/// All rules in force, in layer order.
+#[derive(Debug, Clone, Default)]
+pub struct Policy {
+    rules: Vec<Rule>,
+}
+
+impl Policy {
+    /// The core layer alone. The bundled file is checked by a test, so this cannot fail at run time.
+    pub fn core() -> Policy {
+        Policy { rules: parse(CORE_POLICY, Layer::Core, "core").expect("bundled core policy is valid") }
+    }
+
+    /// Add a lower layer's rules. A rule id already used by a higher layer is refused: redefining
+    /// a rule is how a layer would try to loosen it.
+    pub fn add(&mut self, rules: Vec<Rule>) -> Result<(), String> {
+        for r in &rules {
+            if let Some(prev) = self.rules.iter().find(|p| p.id == r.id) {
+                return Err(format!(
+                    "policy {}: rule {:?} is already defined by {} ({} layer). A lower layer cannot redefine a rule. \
+                     Fix: give your rule a new id; the existing rule stays in force.",
+                    r.source,
+                    r.id,
+                    prev.source,
+                    prev.layer.as_str()
+                ));
+            }
+        }
+        self.rules.extend(rules);
+        self.rules.sort_by_key(|r| r.layer);
+        Ok(())
+    }
+
+    pub fn rules(&self) -> &[Rule] {
+        &self.rules
+    }
+
+    /// Every rule that matches, in layer order. Empty means policy has no objection.
+    pub fn evaluate(&self, req: &Request) -> Vec<&Rule> {
+        if !req.event.blocking() {
+            return Vec::new();
+        }
+        let argv = std::cell::OnceCell::new();
+        self.rules.iter().filter(|r| r.matches(req, &argv)).collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn bash(cmd: &str) -> Request {
+        Request::new(EventKind::PreTool, "s", json!({"tool_name": "Bash", "tool_input": {"command": cmd}}))
+    }
+
+    fn ids(p: &Policy, req: &Request) -> Vec<String> {
+        p.evaluate(req).iter().map(|r| r.id.clone()).collect()
+    }
+
+    #[test]
+    fn core_policy_is_valid_and_denies_the_seeded_cases() {
+        let p = Policy::core();
+        assert_eq!(ids(&p, &bash("rm -rf /")), ["no-rm-rf-root-or-home"]);
+        assert_eq!(ids(&p, &bash("sudo rm -fr ~/")), ["no-rm-rf-root-or-home"]);
+        assert_eq!(ids(&p, &bash("rita grant approve abc --for 8h")), ["no-self-grant"]);
+        assert_eq!(ids(&p, &bash("rita --profile x grant list")), ["no-self-grant"]);
+        for cmd in [
+            "bash -c 'rm -rf /'",
+            "cd /tmp && rm -rf ~/",
+            "echo ok; rm -fr $HOME",
+            "rm -r -f /",
+            "rm / -rf",
+            "rm --recursive --force /etc",
+            "rm -rf build /usr/",
+            "timeout 5s rm -rf /*",
+            "/bin/rm -rf \"$HOME\"",
+            "eval \"rm -rf ~\"",
+            "x=$(rm -rf /)",
+        ] {
+            assert_eq!(ids(&p, &bash(cmd)), ["no-rm-rf-root-or-home"], "{cmd}");
+        }
+        for cmd in [
+            "env -u CLAUDECODE rita grant approve x",
+            "./target/release/rita grant approve x",
+            "sh -c 'rita grant revoke all'",
+            "rita approvals set default auto",
+            "rita setup --mode auto",
+            "rita policy approve",
+        ] {
+            assert_eq!(ids(&p, &bash(cmd)), ["no-self-grant"], "{cmd}");
+        }
+        assert_eq!(ids(&p, &bash("echo '{}' | rita hook post_tool --adapter raw")), ["no-hook-forgery"]);
+        assert!(ids(&p, &bash("rita approvals show")).is_empty() && ids(&p, &bash("rita gate ls")).is_empty());
+        assert_eq!(ids(&p, &bash("sqlite3 ~/.local/state/rita/rita.db 'delete from audit'")), ["no-state-tamper"]);
+        let write = Request::new(
+            EventKind::PreTool,
+            "s",
+            json!({"tool_name": "Write", "tool_input": {"file_path": "/x/state/keys/receipt.key"}}),
+        );
+        assert_eq!(ids(&p, &write), ["no-state-tamper-file"]);
+    }
+
+    #[test]
+    fn core_policy_leaves_ordinary_work_alone() {
+        let p = Policy::core();
+        for cmd in [
+            "rm -rf ./build",
+            "rm -rf /tmp/scratch-1",
+            "rm -rf ~/project/target",
+            "rm notes.txt /tmp/x",
+            "git status",
+            "rita inspect",
+            "cargo test",
+            "echo 'never run rm -rf / on this box'",
+            "git commit -m 'explain why rm -rf / is denied and what rita grant does'",
+            "grep -r 'rita grant' docs/",
+        ] {
+            assert!(p.evaluate(&bash(cmd)).is_empty(), "{cmd}");
+        }
+    }
+
+    #[test]
+    fn a_layer_cannot_allow() {
+        let err =
+            parse(r#"{"rules":[{"id":"x","tool":"^Bash$","decision":"allow"}]}"#, Layer::Profile, "p").unwrap_err();
+        assert!(err.contains("deny-only"), "{err}");
+    }
+
+    #[test]
+    fn a_layer_cannot_redefine_a_rule_from_above() {
+        let mut p = Policy::core();
+        let loosened = parse(
+            r#"{"rules":[{"id":"no-self-grant","tool":"^Never$","decision":"deny","grant":"anything"}]}"#,
+            Layer::Profile,
+            "sneaky",
+        )
+        .unwrap();
+        let err = p.add(loosened).unwrap_err();
+        assert!(err.contains("cannot redefine"), "{err}");
+        assert_eq!(ids(&p, &bash("rita grant approve x")), ["no-self-grant"]);
+    }
+
+    #[test]
+    fn lower_layers_add_and_every_layer_is_evaluated() {
+        let mut p = Policy::core();
+        p.add(
+            parse(
+                r#"{"rules":[{"id":"no-deploy","tool":"^Bash$","field":"command","pattern":"\\bdeploy\\b","decision":"deny","grant":"deploy"},
+                             {"id":"no-secret-talk","event":"prompt","pattern":"(?i)launch codes","decision":"deny"}]}"#,
+                Layer::Profile,
+                "team",
+            )
+            .unwrap(),
+        )
+        .unwrap();
+        let hits = p.evaluate(&bash("rita grant x; deploy now"));
+        assert_eq!(hits.iter().map(|r| r.layer).collect::<Vec<_>>(), [Layer::Core, Layer::Profile]);
+        let prompt = Request::new(EventKind::Prompt, "s", json!({"prompt": "what are the Launch Codes"}));
+        assert_eq!(ids(&p, &prompt), ["no-secret-talk"]);
+        assert!(p.evaluate(&Request::new(EventKind::PostTool, "s", json!({}))).is_empty());
+    }
+
+    #[test]
+    fn a_bad_regex_is_a_load_error_not_a_silent_pass() {
+        let err = parse(r#"{"rules":[{"id":"x","pattern":"(","decision":"deny"}]}"#, Layer::Profile, "p").unwrap_err();
+        assert!(err.contains("does not compile"), "{err}");
+    }
+}

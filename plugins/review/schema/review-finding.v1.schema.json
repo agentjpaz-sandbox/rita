@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rita:schema:review-finding.v1",
+  "title": "Review lens result v1",
+  "description": "What one isolated review lens returns. The runner assigns `id` and `lens`; the model supplies the rest. A finding that fails this schema is kept under `invalid_findings`, never dropped.",
+  "type": "object",
+  "required": ["findings", "coverage"],
+  "properties": {
+    "findings": {"type": "array", "items": {"$ref": "#/$defs/finding"}},
+    "coverage": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the lens checked. An empty findings list is only meaningful with this."
+    }
+  },
+  "$defs": {
+    "finding": {
+      "type": "object",
+      "required": ["id", "lens", "severity", "file", "line", "claim", "evidence", "verification"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9-]+-[0-9]+$", "description": "<lens>-<n>, assigned by the runner"},
+        "lens": {"type": "string", "minLength": 1},
+        "severity": {"type": "string", "enum": ["critical", "important", "suggestion", "nit"]},
+        "file": {"type": "string", "minLength": 1, "description": "Repo-relative path; with `line` this is the file:line anchor"},
+        "line": {"type": "integer", "minimum": 0, "description": "1-based; 0 only for a finding about the file as a whole"},
+        "claim": {"type": "string", "minLength": 1, "description": "One sentence: what is wrong"},
+        "evidence": {"type": "string", "minLength": 1, "description": "The file:line hops, counterexample or command output that supports the claim"},
+        "verification": {
+          "type": "string",
+          "enum": ["VERIFIED", "UNVERIFIED", "needs-live-evidence"],
+          "description": "VERIFIED: the evidence was read in the repositories. UNVERIFIED: an edge the lens could not read. needs-live-evidence: only a read-only look at the running system would settle it."
+        },
+        "unverified_reason": {"type": "string", "description": "What would settle it; expected when verification is not VERIFIED"},
+        "quote": {"type": "string", "description": "One verbatim line of the cited file; checked against the diff"},
+        "counterexample": {"type": "string", "description": "The concrete input, path or test that fails; required for a diff review"}
+      }
+    }
+  }
+}

@@ -1,0 +1,5 @@
+# Read by later phases (console, org-wide policy). Phase 1 uses only the profiles next to it.
+[org]
+name = "example"
+description = "A made-up organisation that shows the shape of a module"
+default_profile = "example-team"

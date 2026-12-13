@@ -1,0 +1,36 @@
+{
+  "machine": {
+    "arch": "x86_64",
+    "cpus": 4,
+    "system": "Linux"
+  },
+  "metrics": {
+    "audit_write_us": 31.598,
+    "calibration_spawn_ms": 1.506,
+    "calibration_us": 36.13,
+    "dispatch_builtin_us": 5.037,
+    "dispatch_warm_us": 30.461,
+    "handle_builtin_plugin_us": 36.883,
+    "handle_core_us": 31.846,
+    "handle_warm_plugin_us": 62.307,
+    "hook_pre_tool_core_p50_ms": 2.033,
+    "hook_pre_tool_core_p95_ms": 2.455,
+    "hook_pre_tool_core_p99_ms": 2.916,
+    "hook_pre_tool_fallback_p50_ms": 5.25,
+    "hook_pre_tool_fallback_p95_ms": 6.205,
+    "hook_pre_tool_fallback_p99_ms": 7.469,
+    "hook_pre_tool_minimal_p50_ms": 2.024,
+    "hook_pre_tool_minimal_p95_ms": 2.427,
+    "hook_pre_tool_minimal_p99_ms": 2.745,
+    "hook_prompt_core_p50_ms": 2.08,
+    "hook_prompt_core_p95_ms": 2.556,
+    "hook_prompt_core_p99_ms": 3.035,
+    "hook_prompt_warm_router_p50_ms": 2.389,
+    "hook_prompt_warm_router_p95_ms": 2.912,
+    "hook_prompt_warm_router_p99_ms": 3.61,
+    "policy_eval_us": 12.621,
+    "policy_rules": 205
+  },
+  "rounds": 3,
+  "samples_per_round": 200
+}

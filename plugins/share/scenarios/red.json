@@ -1,0 +1,19 @@
+{
+  "name": "seeded red: a finding with a key-shaped string fails the check",
+  "invoke": "check",
+  "args": {
+    "path": "scenarios/fixtures/leak/2026-12-12-send-schema-questions-to-the-no-model-lookup"
+  },
+  "expect": {
+    "ok": true,
+    "result": {
+      "ok": false,
+      "problems": [
+        "notes.txt: leak audit found api_key",
+        "notes.txt: leak audit found openai_key",
+        "notes.txt: leak audit found secret",
+        "provenance.content_sha256 does not match the directory's content"
+      ]
+    }
+  }
+}

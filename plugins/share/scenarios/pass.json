@@ -1,0 +1,14 @@
+{
+  "name": "a well-formed finding passes the check",
+  "invoke": "check",
+  "args": {
+    "path": "scenarios/fixtures/ok/2026-12-12-send-schema-questions-to-the-no-model-lookup"
+  },
+  "expect": {
+    "ok": true,
+    "result": {
+      "ok": true,
+      "problems": []
+    }
+  }
+}

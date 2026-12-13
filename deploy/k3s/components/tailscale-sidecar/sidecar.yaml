@@ -1,0 +1,40 @@
+# The auth key comes from a Secret you create from stdin, never from a file in git:
+#   kubectl -n rita create secret generic rita-tailscale --from-file=TS_AUTHKEY=/dev/stdin
+# Userspace networking: no NET_ADMIN, no /dev/net/tun, so the pod stays inside restricted PSS.
+# State is in an emptyDir, so use a reusable, ephemeral, tagged auth key.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rita
+  namespace: rita
+spec:
+  template:
+    spec:
+      containers:
+        - name: tailscale
+          image: tailscale/tailscale:stable
+          imagePullPolicy: IfNotPresent
+          env:
+            - {name: TS_USERSPACE, value: "true"}
+            - {name: TS_STATE_DIR, value: /var/lib/tailscale}
+            - {name: TS_KUBE_SECRET, value: ""}
+            - {name: TS_HOSTNAME, value: rita}
+            - {name: TS_SERVE_CONFIG, value: /etc/tailscale/serve.json}
+            - name: TS_AUTHKEY
+              valueFrom: {secretKeyRef: {name: rita-tailscale, key: TS_AUTHKEY}}
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 20m, memory: 64Mi}
+            limits: {cpu: 200m, memory: 128Mi}
+          volumeMounts:
+            - {name: tailscale-state, mountPath: /var/lib/tailscale}
+            - {name: tailscale-serve, mountPath: /etc/tailscale, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - name: tailscale-state
+          emptyDir: {sizeLimit: 16Mi}
+        - name: tailscale-serve
+          configMap: {name: rita-tailscale-serve}

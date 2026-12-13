@@ -1,0 +1,3 @@
+{"name": "seeded red: an agent with no definition does not validate",
+ "invoke": "validate", "args": {"id": "nobody"},
+ "expect": {"ok": false, "error_contains": "no definition at nobody.toml"}}

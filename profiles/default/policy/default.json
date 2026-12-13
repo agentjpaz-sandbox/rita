@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "comment": "Profile layer of `default`. Deny-only. Credential files are refused because what an agent reads is sent to its model.",
+  "rules": [
+    {
+      "id": "no-sudo",
+      "tool": "^Bash$",
+      "field": "command",
+      "pattern": "(?:^|[;&|(]\\s*)sudo\\s",
+      "decision": "deny",
+      "grant": "sudo",
+      "reason": "Running as root changes the machine, not just the workspace."
+    },
+    {
+      "id": "no-secret-file-read",
+      "tool": "^Read$",
+      "field": "file_path",
+      "pattern": "(?:^|/)(?:\\.env(?:\\.(?:local|prod|production|dev|development|staging|test))?|\\.aws/credentials|\\.netrc|\\.pgpass|\\.npmrc|id_(?:rsa|ecdsa|ed25519))$",
+      "decision": "deny",
+      "reason": "This file holds credentials, and what an agent reads goes to the model. Fix: use the variable names (from .env.example or the docs), or ask the operator for a rita secret handle; never read the file itself."
+    },
+    {
+      "id": "no-secret-file-shell",
+      "tool": "^Bash$",
+      "field": "command",
+      "pattern": "\\b(?:cat|less|more|head|tail|bat|grep|rg|awk|sed|cut|sort|cp|scp|rsync|base64|xxd|od|strings|source)\\b[^|;&]*(?:^|[\\s/'\\\"=])(?:\\.env(?:\\.(?:local|prod|production|dev|development|staging|test))?|\\.aws/credentials|\\.netrc|\\.pgpass|\\.npmrc|id_(?:rsa|ecdsa|ed25519))(?:$|[\\s'\\\";|&)])",
+      "decision": "deny",
+      "reason": "This command reads a credentials file, and its output goes to the model. Fix: use the variable names only, or ask the operator for a rita secret handle."
+    }
+  ]
+}

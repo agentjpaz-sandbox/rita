@@ -1,0 +1,47 @@
+# themes/mathematics.toml: the mathematics starter theme. A suggestion to edit.
+# Display only: a theme changes the labels a person reads and the aliases they may type.
+# Terms left out (core, dial, channel, org) show their canonical names.
+
+[theme]
+name = "mathematics"
+title = "Mathematics"
+
+[terms.instance]
+word = "qed"
+label = "QED"
+
+[terms.policy]
+word = "axiom"
+
+[terms.router]
+word = "functor"
+
+[terms.console]
+word = "blackboard"
+
+[terms.grant]
+word = "given"
+
+[terms.profile]
+word = "basis"
+
+[terms.plugin]
+word = "function"
+
+[terms.agent]
+word = "solver"
+
+[terms.watch]
+word = "monitor"
+
+[terms.loop]
+word = "proof"
+
+[terms.target]
+word = "domain"
+
+[terms.audit]
+word = "derivation"
+
+[terms.findings]
+word = "theorems"

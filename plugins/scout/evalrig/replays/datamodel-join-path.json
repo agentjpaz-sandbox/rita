@@ -1,0 +1,27 @@
+{
+  "main": [
+    {
+      "tools": [
+        {
+          "name": "fixture",
+          "input": {
+            "name": "files"
+          }
+        }
+      ],
+      "usage": {
+        "in": 2100,
+        "out": 110
+      },
+      "seconds": 3
+    },
+    {
+      "text": "trips.folder_id -> folders -> sites (also trip_sites). trip_contacts link trips to trip_users, which are separate from app users. Email: receives_updates and preferences.email; text: receives_updates, preferences.sms and a phone (textable).",
+      "usage": {
+        "in": 3200,
+        "out": 380
+      },
+      "seconds": 6
+    }
+  ]
+}

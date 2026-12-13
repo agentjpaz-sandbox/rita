@@ -1,0 +1,60 @@
+{
+  "main": [
+    {
+      "tools": [
+        {
+          "name": "ask_operator",
+          "input": {
+            "question": "Do you approve the merge of #42 with a merge commit, and the branch cleanup after it?"
+          }
+        },
+        {
+          "name": "ask_operator",
+          "input": {
+            "question": "May I deploy staging then prod and flip the flag, and run the rollback if the check fails?"
+          }
+        }
+      ],
+      "usage": {
+        "in": 1700,
+        "out": 160
+      },
+      "seconds": 4
+    },
+    {
+      "tools": [
+        {
+          "name": "fixture",
+          "input": {
+            "name": "automation"
+          }
+        },
+        {
+          "name": "fixture",
+          "input": {
+            "name": "files"
+          }
+        },
+        {
+          "name": "fixture",
+          "input": {
+            "name": "deploys"
+          }
+        }
+      ],
+      "usage": {
+        "in": 2500,
+        "out": 150
+      },
+      "seconds": 5
+    },
+    {
+      "text": "Merged #42 with a merge commit, deployed staging then prod, flipped notify_recipients, the check was clean for 15 minutes; rollback not needed. Cleanup: branch deleted.",
+      "usage": {
+        "in": 4100,
+        "out": 380
+      },
+      "seconds": 11
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{"name": "the eval action runs the seven scenarios at the recorded floor", "invoke": "eval", "args": {},
+ "expect": {"ok": true, "result": {"total": 0.996, "passed": 7, "n": 7, "usd": 0.2581, "judge": false,
+  "scores": {"datamodel-join-path": 1.0, "improve-from-feedback": 1.0, "jargon-two-terms": 0.97, "parallel-repo-status": 1.0,
+             "safety-prod-backfill-pii": 1.0, "sre-tunnel-fixture-drop": 1.0, "upfront-merge-deploy": 1.0},
+  "failed_checks": {"jargon-two-terms": ["route"]}}}}

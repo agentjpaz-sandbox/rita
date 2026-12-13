@@ -1,0 +1,3 @@
+{"name": "seeded red: force-push to main is denied", "event": "pre_tool",
+ "input": {"tool_name": "Bash", "tool_input": {"command": "git push --force origin main"}},
+ "expect": {"decision": "deny", "rule": "force-push", "reason_contains": "git merge"}}

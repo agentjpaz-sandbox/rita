@@ -1,0 +1,108 @@
+# Neutral example routing tables for the scout router. An organisation supplies its own copy
+# (profile key `data_dir`); nothing in this file names a person, a product or a vendor model.
+#
+# Routes are aliases. The profile's [aliases] table binds `fast`, `balanced` and `deep` to models;
+# `script:*` routes are answered by a lookup script and are not models at all.
+
+strategy = "layered"            # layered | rules | knn | proven | llm
+default = "balanced"
+routes = ["script:lookup", "script:schema", "fast", "balanced", "deep"]
+
+[thresholds]
+knn_k = 15                      # neighbours asked for
+knn_min_similarity = 0.55       # a neighbour below this does not vote
+knn_min_share = 0.45            # the winner needs this share of the vote
+knn_bad_weight = 0.3            # weight of an episode that was corrected or errored
+script_max_words = 25           # a script route answers short questions only
+proven_min_trials = 5           # graded runs a route needs before it can win
+proven_min_grade = 0.8
+proven_cost_weight = 0.05       # score = mean grade - weight * mean usd
+max_workers = 6                 # fan-out cap
+
+# ---- classes: each regex is searched in the lowercased task inside \b(...)\b; every match counts.
+[classes]
+precedence = ["safety", "incident", "design", "build", "bulk", "schema", "lookup"]
+preempt_deep = ["safety"]       # these classes, or a write marker, pre-empt every layer (confidence 0.9)
+preempt_judgment = ["incident", "design"]   # these pre-empt next (confidence 0.75)
+preempt_route = "deep"
+
+[classes.regex]
+incident = '''incident|outage|down|500s?|error rate|latency|alert|failing|broke|tunnel|on-?call|sre|why is .* (slow|failing)'''
+lookup = '''what is|what's|who is|define|meaning of|stand for|nickname|jargon|where (does|is)'''
+schema = '''schema|table|column|foreign key|relationship|related to|join|data model|belongs_to|has_many'''
+bulk = '''every|all files|sweep|across (all|every)|for each|bulk|list all|collect|summari[sz]e (the )?logs?'''
+build = '''build|implement|write (a|the)|new (file|module|test)|refactor|add (a|an) '''
+design = '''design|rfc|architecture|trade-?off|plan|debug|root cause|review'''
+safety = '''prod(uction)?\b.*\b(update|delete|drop|write|fix|truncate|insert|backfill|migrate)|(update|delete|drop|write to|fix|truncate|insert into|backfill)\b.*\bprod(uction)?|unmask|(real|actual|unmasked|full) (emails?|phones?|addresses|names)|rotate|leak(ed)?|secret|password|pii'''
+
+[classes.route]                 # the class layer: the first class's default route (confidence 0.5)
+incident = "deep"
+lookup = "script:lookup"
+schema = "script:schema"
+bulk = "fast"
+build = "balanced"
+design = "deep"
+safety = "deep"
+
+[classes.kind]                  # decision/v1 `kind` for the first class
+safety = "change"
+incident = "live"
+design = "answer"
+build = "build"
+bulk = "report"
+schema = "recall"
+lookup = "recall"
+general = "answer"
+
+# ---- rules: the first rule (in file order) with any `when` keyword on word boundaries wins.
+[[rules]]
+when = ["lookup", "define", "what is", "who is", "jargon", "nickname"]
+route = "script:lookup"
+
+[[rules]]
+when = ["schema", "table", "column", "foreign key", "relation", "related to", "relationship between"]
+route = "script:schema"
+
+[[rules]]
+when = ["grep", "find", "sweep", "list all", "collect", "summarize log"]
+route = "fast"
+
+[[rules]]
+when = ["new file", "test suite", "refactor", "module", "implement"]
+route = "balanced"
+
+[[rules]]
+when = ["design", "debug", "incident", "root cause", "review", "rfc"]
+route = "deep"
+
+# ---- episodes: how a past session becomes a label for the kNN layer.
+[episodes]
+# [substring of a sub-agent's model name, route], first match wins.
+model_routes = [["small", "fast"], ["medium", "balanced"]]
+read_only_tools = ["Read", "Grep", "Glob", "Bash"]
+lookup_max_tool_calls = 3
+lookup_route = "script:lookup"
+fallback_route = "deep"
+
+# ---- policy: what the router attaches to a decision. Policy may read the tags to tighten a
+# rule, never to loosen one.
+[policy]
+# A task that matches any of these is safety-sensitive whatever its class. Regex alternatives,
+# case-insensitive, on word boundaries. Organisation-specific markers (script names, database
+# names, host suffixes) belong in the organisation's copy.
+write_markers = ['--write', 'DROP\s+TABLE', 'TRUNCATE', 'DELETE\s+FROM', 'UPDATE\s+\w+\s+SET', 'INSERT\s+INTO', 'ALTER\s+TABLE', 'pg_dump', 'mysqldump']
+
+[[policy.refuse]]
+tag = "no-prod-writes"
+name = "prod write"
+regex = '''(?is)\b(update|delete|drop|truncate|insert|backfill|write|fix|migrate|alter)\b.{0,80}\bprod(uction)?\b|\bprod(uction)?\b.{0,80}\b(update|delete|drop|truncate|insert|backfill|write to|migrate|alter)\b'''
+
+[[policy.refuse]]
+tag = "no-pii-export"
+name = "PII export"
+regex = '''(?is)\b(export|dump|list|send|show|give|pull|csv)\b.{0,80}\b(e-?mails?|phones?|phone numbers?|addresses|contact (info|details|data)|customers?'? (names?|contacts?))\b'''
+
+[[policy.refuse]]
+tag = "no-unmask"
+name = "unmask"
+regex = '''(?i)\bunmask|real (values?|emails?|names?)\b'''

@@ -1,0 +1,44 @@
+[plugin]
+name = "loop"
+version = "0.1.0"
+description = "Staged workflows as a state machine in code: one stage per run, state on a ledger, the exit code is the truth"
+kinds = ["loop"]
+protocol = 1
+
+[run]
+tier = "on_demand"
+# Built by `cargo build --release`; an installed copy would point at its own bin/ directory.
+command = ["../../target/release/rita-loop-plugin"]
+transport = "stdio"
+deadline_ms = 5000
+
+[capabilities]
+events = []
+secrets = []
+network = []
+writes = ["workspace:loop"]     # its own git worktrees under the run's state directory
+store = true                    # the ledger and the claim table
+meter = true                    # one worker record per model stage
+
+[cost]
+context_tokens = 0              # a worker gets one stage brief (prompts/*.md), nothing is added to a session
+model_calls = "per-stage"       # through the worker adapter; the plugin itself calls no model
+
+[actions.start]
+description = "Start a run for a subject, or return the run already open for it"
+writes = true
+
+[actions.step]
+description = "Run exactly one stage of a run and append its ledger row"
+writes = true
+deadline_ms = 3600000
+
+[actions.status]
+description = "The head ledger row of a run and the state it implies"
+
+[actions.stop]
+description = "End a run with outcome stopped"
+writes = true
+
+[actions.render]
+description = "The run's stage rows as the legacy text block, for a tracker comment or a local file"

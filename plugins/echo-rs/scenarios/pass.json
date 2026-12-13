@@ -1,0 +1,2 @@
+{"name": "an ordinary command passes", "event": "pre_tool",
+ "input": {"tool_name": "Bash", "tool_input": {"command": "ls -la"}}, "expect": {"decision": "allow"}}

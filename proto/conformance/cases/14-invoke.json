@@ -1,0 +1,26 @@
+{
+  "name": "14-invoke",
+  "description": "A declared action returns a structured result.",
+  "exchange": [
+    {
+      "send": {
+        "v": 1,
+        "id": "1",
+        "invoke": "status",
+        "args": {
+          "target": "dev"
+        },
+        "session": "s1"
+      }
+    },
+    {
+      "expect": {
+        "id": "1",
+        "result": {
+          "target": "dev",
+          "state": "ok"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "name": "a session end is never an opinion",
+  "event": "session_end",
+  "input": {
+    "reason": "exit"
+  },
+  "expect": {
+    "decision": "allow"
+  }
+}

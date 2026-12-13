@@ -1,0 +1,3 @@
+{"name": "seeded red: a caller cannot raise its own slot cap",
+ "invoke": "run", "args": {"brief": {}, "operator_limit": {"default": 9}},
+ "expect": {"ok": false, "error_contains": "run does not take 'operator_limit'"}}

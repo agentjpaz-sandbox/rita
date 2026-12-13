@@ -1,0 +1,14 @@
+{
+  "name": "render: first mention carries the canonical name",
+  "invoke": "render",
+  "args": {
+    "text": "The {audit} is the {audit}.",
+    "theme": "metaphysics"
+  },
+  "expect": {
+    "ok": true,
+    "result": {
+      "text": "The wyrd (audit) is the wyrd."
+    }
+  }
+}

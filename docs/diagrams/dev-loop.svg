@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" role="img" aria-labelledby="t d">
+<title id="t">The dev loop as a state machine</title>
+<desc id="d">Eight stages: understand, spec, test first, implement, self-verify, review, ship, done. Each run performs one stage. The self-verify stage runs the check itself: exit 0 moves forward to review, exit 1 sends the run back to implement, whatever the agent claimed. A blocked review also goes back to implement.</desc>
+<style>
+svg{--bg:#ffffff;--fg:#1f2328;--mute:#59636e;--line:#8c959f;--box:#f6f8fa;--edge:#d0d7de;--blue:#0969da;--green:#1a7f37;--red:#cf222e;--amber:#9a6700;--bluebg:#ddf4ff;--greenbg:#dafbe1;--redbg:#ffebe9;--amberbg:#fff8c5}
+@media (prefers-color-scheme:dark){svg{--bg:#0d1117;--fg:#e6edf3;--mute:#9198a1;--line:#6e7681;--box:#161b22;--edge:#3d444d;--blue:#4493f8;--green:#3fb950;--red:#f85149;--amber:#d29922;--bluebg:#0c2d6b;--greenbg:#0f3d1f;--redbg:#4c1519;--amberbg:#3b2a00}}
+text{font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--fg);text-anchor:middle}
+.bg{fill:var(--bg);stroke:var(--edge)}
+.b{fill:var(--box);stroke:var(--edge);stroke-width:1.5}
+.t{font-size:18px;font-weight:600}
+.u{font-size:16px;font-weight:600}
+.s{font-size:15px;fill:var(--mute)}
+.m{font-size:14px;fill:var(--mute)}
+.w{font-weight:600}
+.st{text-anchor:start}.en{text-anchor:end}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+.l{stroke:var(--line);stroke-width:2;fill:none}
+.ld{stroke-dasharray:6 5}
+.cb{fill:var(--bluebg);stroke:var(--blue);stroke-width:2}
+.cg{fill:var(--greenbg);stroke:var(--green);stroke-width:2}
+.cr{fill:var(--redbg);stroke:var(--red);stroke-width:2}
+.ca{fill:var(--amberbg);stroke:var(--amber);stroke-width:2}
+.fb{fill:var(--blue)}.fg{fill:var(--green)}.fr{fill:var(--red)}.fa{fill:var(--amber)}.fm{fill:var(--mute)}
+.sb{stroke:var(--blue)}.sg{stroke:var(--green)}.sr{stroke:var(--red)}.sa{stroke:var(--amber)}
+.tok{fill:var(--blue);stroke:var(--bg);stroke-width:2}
+.hl{fill:none;stroke-width:4;opacity:0}
+.ah{fill:var(--line)}
+.tok{animation:tk 18s linear infinite;transform:translate(163px,82px)}
+.hr{animation:hr 18s linear infinite}.hg{animation:hg 18s linear infinite}.hd{animation:hd 18s linear infinite}
+.p{fill:var(--box);stroke:var(--edge);stroke-width:1.5}
+@keyframes tk{0%{transform:translate(150px,82px)}16%{transform:translate(525px,82px)}17%{transform:translate(525px,104px)}22%{transform:translate(525px,220px)}23%{transform:translate(525px,242px)}28%{transform:translate(525px,242px)}29%{transform:translate(585px,242px);fill:var(--red)}30%{transform:translate(585px,220px);fill:var(--red)}36%{transform:translate(585px,104px);fill:var(--red)}37%{transform:translate(585px,82px);fill:var(--red)}38%{transform:translate(525px,82px);fill:var(--blue)}42%{transform:translate(525px,82px)}43%{transform:translate(525px,104px)}48%{transform:translate(525px,220px)}49%{transform:translate(525px,242px)}55%{transform:translate(525px,242px)}56%{transform:translate(490px,242px)}84%{transform:translate(85px,242px)}100%{transform:translate(85px,242px)}}
+@keyframes hr{0%,22%{opacity:0}24%,29%{opacity:1}32%,100%{opacity:0}}
+@keyframes hg{0%,48%{opacity:0}50%,55%{opacity:1}58%,100%{opacity:0}}
+@keyframes hd{0%,82%{opacity:0}85%,97%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fb"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fg"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fr"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fa"/></marker>
+</defs>
+<rect class="bg" x=".5" y=".5" width="639" height="329" rx="10"/>
+<path class="l" marker-end="url(#a)" d="M152 82H175"/><path class="l" marker-end="url(#a)" d="M309 82H331"/><path class="l" marker-end="url(#a)" d="M465 82H488"/>
+<path class="l sg" marker-end="url(#ag)" d="M525 106V218"/>
+<path class="l ld sr" marker-end="url(#ar)" d="M585 220V108"/>
+<path class="l ld sr" marker-end="url(#ar)" d="M430 220L503 108"/>
+<path class="l" marker-end="url(#a)" d="M488 242H465"/><path class="l" marker-end="url(#a)" d="M331 242H309"/><path class="l" marker-end="url(#a)" d="M175 242H152"/>
+<circle class="tok" r="8"/>
+<rect class="p" x="20" y="60" width="130" height="44" rx="22"/><text class="u" x="85" y="88">understand</text>
+<rect class="p" x="177" y="60" width="130" height="44" rx="22"/><text class="u" x="242" y="88">spec</text>
+<rect class="p" x="333" y="60" width="130" height="44" rx="22"/><text class="u" x="398" y="88">test first</text>
+<rect class="p" x="490" y="60" width="130" height="44" rx="22"/><text class="u" x="555" y="88">implement</text>
+<rect class="p" x="490" y="220" width="130" height="44" rx="22"/><text class="u" x="555" y="248">self-verify</text>
+<rect class="p" x="333" y="220" width="130" height="44" rx="22"/><text class="u" x="398" y="248">review</text>
+<rect class="p" x="177" y="220" width="130" height="44" rx="22"/><text class="u" x="242" y="248">ship</text>
+<rect class="cg" x="20" y="220" width="130" height="44" rx="22"/><text class="u" x="85" y="248">done</text>
+<rect class="hl sr hr" x="490" y="220" width="130" height="44" rx="22"/><rect class="hl sg hg" x="490" y="220" width="130" height="44" rx="22"/><rect class="hl sg hd" x="20" y="220" width="130" height="44" rx="22"/>
+<text class="m w fg en" x="515" y="168">exit 0</text><text class="m w fr st" x="593" y="168">exit 1</text>
+<text class="m w fr en" x="436" y="206">blocked</text>
+<rect class="ca" x="20" y="128" width="350" height="64" rx="8"/>
+<text class="s w st" x="36" y="154" style="fill:var(--fg)">Agent says "done" but the check exits 1?</text>
+<text class="s st" x="36" y="177" style="fill:var(--fg)">Not done. rita reads the exit code itself.</text>
+<text class="s" x="320" y="306">One stage per run. Only a clean check moves the run forward.</text>
+</svg>

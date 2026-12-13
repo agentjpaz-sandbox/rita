@@ -1,0 +1,17 @@
+# routing: `minimal` plus the scout router, in shadow. Its decisions are recorded
+# (`rita audit` shows shadow_route rows) and nothing reaches the agent. `default` runs scout in
+# enforce, and a profile cannot loosen its parent, so this one extends `minimal`: use it to read
+# the router's record before moving to `default`.
+[profile]
+name = "routing"
+extends = "minimal"
+description = "minimal plus the scout router in shadow: decisions are recorded, not applied"
+
+[plugins]
+enable = ["scout"]
+
+[switches]
+scout = "shadow"
+
+[config.scout]
+strategy = "layered"

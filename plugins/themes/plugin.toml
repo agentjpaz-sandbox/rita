@@ -1,0 +1,39 @@
+[plugin]
+name = "themes"
+version = "0.1.0"
+description = "Name themes: a display-only vocabulary an operator picks. Never changes a file name, a protocol field or a command"
+kinds = ["app"]
+protocol = 1
+
+[run]
+tier = "on_demand"
+command = ["python3", "main.py"]
+transport = "stdio"
+
+[capabilities]
+events = []
+secrets = []
+network = []
+writes = ["config:local.display"]    # `use` sets display.theme in the operator's own local file, nothing else
+store = false
+meter = false
+
+[cost]
+context_tokens = 0
+model_calls = "none"
+
+[actions.list]
+description = "Names and paths of every theme found"
+
+[actions.use]
+description = "Validate a theme and set display.theme in the operator's local file"
+writes = true
+
+[actions.explain]
+description = "A word's canonical name, origin, meaning and acronym"
+
+[actions.check]
+description = "Validate theme files"
+
+[actions.render]
+description = "Render display text: {canonical} placeholders become themed labels, canonical name in brackets on first mention"

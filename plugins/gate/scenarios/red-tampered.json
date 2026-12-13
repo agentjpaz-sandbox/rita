@@ -1,0 +1,48 @@
+{
+  "args": {
+    "pr": 1,
+    "repo": "acme/app"
+  },
+  "config": {
+    "fake_seed": "scenarios/fixtures/forge.json",
+    "kind": "fake",
+    "receipts_dir": "scenarios/fixtures/tampered",
+    "trusted_keys": [
+      "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw="
+    ]
+  },
+  "expect": {
+    "ok": true,
+    "result": {
+      "decision": "deny",
+      "evidence": {
+        "ci": null,
+        "diff_sha256": "218b9909cd18673e8c4d4f141d09d89c41c5d12f2cebf8607b9fbd535a25e976",
+        "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "merge_sha": null,
+        "merged": false,
+        "pr": 1,
+        "receipt": null,
+        "rejected_receipts": [
+          "the digest does not match the body: the body was changed"
+        ],
+        "status_published": null,
+        "verdict": null
+      },
+      "exit": 8,
+      "reasons": [
+        "no review verdict names the head aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa (1 offered receipt(s) were not accepted: the digest does not match the body: the body was changed). Run the review for this head; the gate does not merge without one"
+      ],
+      "shadow": false,
+      "step": "review",
+      "steps": [
+        "arguments",
+        "resolve-pr",
+        "empty-diff",
+        "review"
+      ]
+    }
+  },
+  "invoke": "evaluate",
+  "name": "seeded red: a receipt whose body was changed after signing is refused"
+}

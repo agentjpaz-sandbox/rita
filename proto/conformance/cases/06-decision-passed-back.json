@@ -1,0 +1,36 @@
+{
+  "name": "06-decision-passed-back",
+  "description": "Later events carry the session's decision/v1 record.",
+  "exchange": [
+    {
+      "send": {
+        "v": 1,
+        "id": "1",
+        "event": "pre_tool",
+        "session": "s1",
+        "input": {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "conformance-decision"
+          },
+          "cwd": "/work"
+        },
+        "decision": {
+          "v": 1,
+          "route": "deep",
+          "kind": "build",
+          "alternatives": [
+            "fast"
+          ],
+          "ms": 3.5
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": "1",
+        "context": "route=deep"
+      }
+    }
+  ]
+}

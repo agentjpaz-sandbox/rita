@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rita/proto/v1/decision.v1.schema.json",
+  "title": "decision/v1",
+  "description": "A routing decision. A hint: it fails open, and policy may read it to tighten a rule, never to loosen one.",
+  "type": "object",
+  "required": [
+    "v",
+    "route"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "v": {
+      "type": "integer",
+      "const": 1,
+      "description": "Record version. Always the integer 1."
+    },
+    "route": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The model alias or route chosen. The profile binds aliases to models."
+    },
+    "kind": {
+      "type": "string",
+      "description": "The kind of work: build, investigate, review, ..."
+    },
+    "owner": {
+      "type": "string",
+      "description": "The role or specialist that should take it."
+    },
+    "reason": {
+      "type": "string",
+      "description": "Why, in a few words."
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "layer": {
+      "type": "string",
+      "description": "Which router layer decided: rule, proven, knn, default, llm, ..."
+    },
+    "alternatives": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Other routes that would do, best first."
+    },
+    "policy": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Policy tags the router attaches; policy may tighten on them."
+    },
+    "ms": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Time the router took, in milliseconds. May be fractional."
+    }
+  }
+}

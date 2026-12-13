@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 388" role="img" aria-labelledby="t d">
+<title id="t">Approving a grant from a chat channel</title>
+<desc id="d">Five steps. One: a grant request is pending. Two: the channel plugin posts it to Slack or Discord, using outbound connections only. Three: the operator replies in the thread with the option and a one-time code. Four: the plugin polls for replies and checks that the sender is on the allow-list and the code is right; a wrong sender or code is refused. Five: the grant is recorded with the channel, sender and message.</desc>
+<style>
+svg{--bg:#ffffff;--fg:#1f2328;--mute:#59636e;--line:#8c959f;--box:#f6f8fa;--edge:#d0d7de;--blue:#0969da;--green:#1a7f37;--red:#cf222e;--amber:#9a6700;--bluebg:#ddf4ff;--greenbg:#dafbe1;--redbg:#ffebe9;--amberbg:#fff8c5}
+@media (prefers-color-scheme:dark){svg{--bg:#0d1117;--fg:#e6edf3;--mute:#9198a1;--line:#6e7681;--box:#161b22;--edge:#3d444d;--blue:#4493f8;--green:#3fb950;--red:#f85149;--amber:#d29922;--bluebg:#0c2d6b;--greenbg:#0f3d1f;--redbg:#4c1519;--amberbg:#3b2a00}}
+text{font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--fg);text-anchor:middle}
+.bg{fill:var(--bg);stroke:var(--edge)}
+.b{fill:var(--box);stroke:var(--edge);stroke-width:1.5}
+.t{font-size:18px;font-weight:600}
+.u{font-size:16px;font-weight:600}
+.s{font-size:15px;fill:var(--mute)}
+.m{font-size:14px;fill:var(--mute)}
+.w{font-weight:600}
+.st{text-anchor:start}.en{text-anchor:end}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+.l{stroke:var(--line);stroke-width:2;fill:none}
+.ld{stroke-dasharray:6 5}
+.cb{fill:var(--bluebg);stroke:var(--blue);stroke-width:2}
+.cg{fill:var(--greenbg);stroke:var(--green);stroke-width:2}
+.cr{fill:var(--redbg);stroke:var(--red);stroke-width:2}
+.ca{fill:var(--amberbg);stroke:var(--amber);stroke-width:2}
+.fb{fill:var(--blue)}.fg{fill:var(--green)}.fr{fill:var(--red)}.fa{fill:var(--amber)}.fm{fill:var(--mute)}
+.sb{stroke:var(--blue)}.sg{stroke:var(--green)}.sr{stroke:var(--red)}.sa{stroke:var(--amber)}
+.tok{fill:var(--blue);stroke:var(--bg);stroke-width:2}
+.hl{fill:none;stroke-width:4;opacity:0}
+.ah{fill:var(--line)}
+.tok{animation:tk 16s linear infinite;transform:translate(44px,52px)}
+.n1{fill:var(--amberbg);stroke:var(--amber);stroke-width:2.5}.n2{fill:var(--bluebg);stroke:var(--blue);stroke-width:2.5}.n3{fill:var(--greenbg);stroke:var(--green);stroke-width:2.5}
+.a1{animation:a1 16s linear infinite}.a2{animation:a2 16s linear infinite}.a3{animation:a3 16s linear infinite}.a4{animation:a4 16s linear infinite}.a5{animation:a5 16s linear infinite}
+.rf{animation:rf 16s linear infinite}
+@keyframes tk{0%{transform:translate(44px,52px)}10%{transform:translate(44px,52px)}14%{transform:translate(44px,118px)}26%{transform:translate(44px,118px)}30%{transform:translate(44px,184px)}42%{transform:translate(44px,184px)}46%{transform:translate(44px,250px)}70%{transform:translate(44px,250px)}74%{transform:translate(44px,350px)}94%{transform:translate(44px,350px)}95%{transform:translate(44px,350px);opacity:0}96%{transform:translate(44px,52px);opacity:0}100%{transform:translate(44px,52px);opacity:1}}
+@keyframes a1{0%,10%{opacity:1}13%,100%{opacity:0}}
+@keyframes a2{0%,13%{opacity:0}15%,26%{opacity:1}29%,100%{opacity:0}}
+@keyframes a3{0%,29%{opacity:0}31%,42%{opacity:1}45%,100%{opacity:0}}
+@keyframes a4{0%,45%{opacity:0}47%,70%{opacity:1}73%,100%{opacity:0}}
+@keyframes a5{0%,73%{opacity:0}75%,94%{opacity:1}97%,100%{opacity:0}}
+@keyframes rf{0%,52%{opacity:1}56%{opacity:0.5}60%{opacity:1}64%{opacity:0.5}68%,100%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fb"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fg"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fr"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fa"/></marker>
+</defs>
+<rect class="bg" x=".5" y=".5" width="639" height="387" rx="10"/>
+<path class="l" d="M44 52V350" style="stroke-width:2.5"/>
+<circle class="n1" cx="44" cy="52" r="16"/><circle class="hl a1" cx="44" cy="52" r="22" style="stroke:var(--line)"/>
+<text class="t st" x="80" y="48">Pending</text><text class="m en" x="616" y="48">rita</text>
+<text class="s st" x="80" y="71">A grant request is waiting for the operator.</text>
+<circle class="n2" cx="44" cy="118" r="16"/><circle class="hl a2" cx="44" cy="118" r="22" style="stroke:var(--line)"/>
+<text class="t st" x="80" y="114">Sent</text><text class="m en" x="616" y="114">channel plugin</text>
+<text class="s st" x="80" y="137">Posted to Slack or Discord. Outbound only.</text>
+<circle class="n2" cx="44" cy="184" r="16"/><circle class="hl a3" cx="44" cy="184" r="22" style="stroke:var(--line)"/>
+<text class="t st" x="80" y="180">Reply</text><text class="m en" x="616" y="180">operator</text>
+<text class="s st" x="80" y="203">The operator replies in the thread:</text>
+<circle class="n2" cx="44" cy="250" r="16"/><circle class="hl a4" cx="44" cy="250" r="22" style="stroke:var(--line)"/>
+<text class="t st" x="80" y="246">Checked</text><text class="m en" x="616" y="246">channel plugin</text>
+<text class="s st" x="80" y="269">The plugin polls, then checks sender and code.</text>
+<circle class="n3" cx="44" cy="350" r="16"/><circle class="hl a5" cx="44" cy="350" r="22" style="stroke:var(--line)"/>
+<text class="t st" x="80" y="346">Granted</text><text class="m en" x="616" y="346">rita</text>
+<text class="s st" x="80" y="369">Recorded with channel, sender and message.</text>
+<text class="mono st" x="336" y="203" style="font-size:14px;font-weight:600">approve 7K3F-9QXD</text>
+<g class="rf"><rect class="cr" x="80" y="280" width="330" height="30" rx="15"/><text class="m w" x="245" y="300" style="fill:var(--fg)">Wrong sender or wrong code: refused</text></g>
+<circle class="tok" r="8"/>
+</svg>

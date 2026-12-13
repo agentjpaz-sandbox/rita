@@ -1,0 +1,4 @@
+{"name": "seeded red: a status on something that is not a commit id is refused", "invoke": "set_status",
+ "args": {"repo": "acme/app", "sha": "feature", "status": {"context": "rita/review", "state": "success", "description": "ok"}},
+ "config": {"kind": "fake", "fake_seed": "scenarios/fixtures/forge.json"},
+ "expect": {"ok": false, "error_contains": "commit"}}

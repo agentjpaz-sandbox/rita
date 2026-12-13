@@ -1,0 +1,14 @@
+# themes/plain.toml: no theme. Every component shows its canonical name.
+# `rita theme use plain` (or --plain, or RITA_THEME=plain) selects it.
+
+[theme]
+name = "plain"
+title = "Plain"
+
+# The project's own name. It is not a term: no theme can rename it.
+[project]
+word = "rita"
+origin = "Sanskrit ṛta, said \"rita\""
+meaning = "The order that keeps everything running as it should, which the gods uphold but do not own"
+acronym = "Route, Inspect, Trust, Audit"
+acronym_recursive = "RITA Is Tethering Agents"

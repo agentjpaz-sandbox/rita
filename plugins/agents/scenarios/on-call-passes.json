@@ -1,0 +1,3 @@
+{"name": "the shipped on-call definition is valid",
+ "invoke": "validate", "args": {"id": "on-call"},
+ "expect": {"ok": true, "result": {"id": "on-call", "valid": true, "lineage": ["on-call"]}}}

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 374" role="img" aria-labelledby="t d">
+<title id="t">Agents: from one file to a running headless agent</title>
+<desc id="d">An agent definition file, agents/on-call.toml, lists a purpose, triggers, skills, a policy scope and a budget. The command rita agent start turns it into a running headless agent that is sandboxed, follows the same policy, has its own budget and asks for grants. Three agents ship: on-call, improvement advisor and self-reviewer. A new one is made by copying an existing one with rita agent new --from.</desc>
+<style>
+svg{--bg:#ffffff;--fg:#1f2328;--mute:#59636e;--line:#8c959f;--box:#f6f8fa;--edge:#d0d7de;--blue:#0969da;--green:#1a7f37;--red:#cf222e;--amber:#9a6700;--bluebg:#ddf4ff;--greenbg:#dafbe1;--redbg:#ffebe9;--amberbg:#fff8c5}
+@media (prefers-color-scheme:dark){svg{--bg:#0d1117;--fg:#e6edf3;--mute:#9198a1;--line:#6e7681;--box:#161b22;--edge:#3d444d;--blue:#4493f8;--green:#3fb950;--red:#f85149;--amber:#d29922;--bluebg:#0c2d6b;--greenbg:#0f3d1f;--redbg:#4c1519;--amberbg:#3b2a00}}
+text{font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--fg);text-anchor:middle}
+.bg{fill:var(--bg);stroke:var(--edge)}
+.b{fill:var(--box);stroke:var(--edge);stroke-width:1.5}
+.t{font-size:18px;font-weight:600}
+.u{font-size:16px;font-weight:600}
+.s{font-size:15px;fill:var(--mute)}
+.m{font-size:14px;fill:var(--mute)}
+.w{font-weight:600}
+.st{text-anchor:start}.en{text-anchor:end}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+.l{stroke:var(--line);stroke-width:2;fill:none}
+.ld{stroke-dasharray:6 5}
+.cb{fill:var(--bluebg);stroke:var(--blue);stroke-width:2}
+.cg{fill:var(--greenbg);stroke:var(--green);stroke-width:2}
+.cr{fill:var(--redbg);stroke:var(--red);stroke-width:2}
+.ca{fill:var(--amberbg);stroke:var(--amber);stroke-width:2}
+.fb{fill:var(--blue)}.fg{fill:var(--green)}.fr{fill:var(--red)}.fa{fill:var(--amber)}.fm{fill:var(--mute)}
+.sb{stroke:var(--blue)}.sg{stroke:var(--green)}.sr{stroke:var(--red)}.sa{stroke:var(--amber)}
+.tok{fill:var(--blue);stroke:var(--bg);stroke-width:2}
+.hl{fill:none;stroke-width:4;opacity:0}
+.ah{fill:var(--line)}
+.t1{animation:t1 12s linear infinite;transform:translate(300px,120px)}
+.t2{animation:t2 12s linear infinite;transform:translate(330px,244px);fill:var(--amber)}
+.run{fill:var(--green);animation:run 1.6s ease-in-out infinite}
+.hy{animation:hy 12s linear infinite}
+@keyframes t1{0%{transform:translate(240px,120px)}30%{transform:translate(400px,120px)}31%{transform:translate(400px,120px);opacity:1}32%{transform:translate(400px,120px);opacity:0}99%{transform:translate(240px,120px);opacity:0}100%{transform:translate(240px,120px);opacity:1}}
+@keyframes t2{0%{transform:translate(85px,268px);opacity:0}40%{transform:translate(85px,268px);opacity:0}41%{transform:translate(85px,268px);opacity:1}46%{transform:translate(85px,244px)}76%{transform:translate(577px,244px)}81%{transform:translate(577px,268px);opacity:1}82%{transform:translate(577px,268px);opacity:0}100%{transform:translate(85px,268px);opacity:0}}
+@keyframes run{0%,100%{opacity:1}50%{opacity:0.35}}
+@keyframes hy{0%,80%{opacity:0}83%,95%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fb"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fg"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fr"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fa"/></marker>
+</defs>
+<rect class="bg" x=".5" y=".5" width="639" height="373" rx="10"/>
+<path class="l sb" marker-end="url(#ab)" d="M242 120H398"/>
+<text class="mono" x="320" y="108">rita agent start</text>
+<path class="l ld sa" marker-end="url(#aa)" d="M85 270V244H577V268"/>
+<text class="mono" x="330" y="234">rita agent new --from on-call</text>
+<circle class="tok t1" r="8"/><circle class="tok t2" r="8"/>
+<rect class="b" x="20" y="36" width="220" height="168" rx="8"/>
+<text class="mono st" x="34" y="60" style="font-weight:600">agents/on-call.toml</text>
+<path class="l" d="M34 70H226" style="stroke:var(--edge);stroke-width:1.5"/>
+<text class="mono st" x="34" y="92">purpose</text><text class="mono st" x="34" y="114">triggers</text><text class="mono st" x="34" y="136">skills</text><text class="mono st" x="34" y="158">policy scope</text><text class="mono st" x="34" y="180">budget</text>
+<rect class="cb" x="400" y="52" width="220" height="136" rx="8"/>
+<circle class="run" cx="424" cy="80" r="6"/><text class="u st" x="438" y="86">headless agent</text>
+<text class="m st" x="424" y="116" style="fill:var(--fg)">sandboxed</text><text class="m st" x="424" y="140" style="fill:var(--fg)">same policy, own budget</text><text class="m st" x="424" y="164" style="fill:var(--fg)">asks for grants</text>
+<rect class="b" x="20" y="270" width="130" height="40" rx="20"/><text class="s w" x="85" y="295" style="fill:var(--fg)">on-call</text>
+<rect class="b" x="162" y="270" width="196" height="40" rx="20"/><text class="s w" x="260" y="295" style="fill:var(--fg)">improvement advisor</text>
+<rect class="b" x="370" y="270" width="140" height="40" rx="20"/><text class="s w" x="440" y="295" style="fill:var(--fg)">self-reviewer</text>
+<rect class="ca" x="522" y="270" width="98" height="40" rx="20" style="stroke-dasharray:6 5"/><rect class="hl sa hy" x="522" y="270" width="98" height="40" rx="20"/><text class="s w" x="571" y="295" style="fill:var(--fg)">yours</text>
+<text class="s" x="320" y="350">One file per agent. A copy can narrow its parent's scope, never widen it.</text>
+</svg>

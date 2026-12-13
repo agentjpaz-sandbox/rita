@@ -1,0 +1,49 @@
+{
+  "name": "12-handler-error",
+  "description": "A handler that throws is an error reply; the plugin keeps serving.",
+  "exchange": [
+    {
+      "send": {
+        "v": 1,
+        "id": "1",
+        "event": "pre_tool",
+        "session": "s1",
+        "input": {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "conformance-crash"
+          },
+          "cwd": "/work"
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": "1",
+        "error": {
+          "code": "handler_error"
+        }
+      }
+    },
+    {
+      "send": {
+        "v": 1,
+        "id": "2",
+        "event": "pre_tool",
+        "session": "s1",
+        "input": {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "ls"
+          },
+          "cwd": "/work"
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": "2"
+      }
+    }
+  ]
+}

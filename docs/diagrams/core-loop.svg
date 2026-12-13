@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-labelledby="t d">
+<title id="t">The rita core loop</title>
+<desc id="d">Eight steps in a ring: prompt, route, policy, act, review, gate, record, learn, and back to prompt. A token moves around the ring. From policy a side branch leaves when a call is denied by a rule that names a grant: the deny becomes an ask, the operator grants it, and the call continues at act.</desc>
+<style>
+svg{--bg:#ffffff;--fg:#1f2328;--mute:#59636e;--line:#8c959f;--box:#f6f8fa;--edge:#d0d7de;--blue:#0969da;--green:#1a7f37;--red:#cf222e;--amber:#9a6700;--bluebg:#ddf4ff;--greenbg:#dafbe1;--redbg:#ffebe9;--amberbg:#fff8c5}
+@media (prefers-color-scheme:dark){svg{--bg:#0d1117;--fg:#e6edf3;--mute:#9198a1;--line:#6e7681;--box:#161b22;--edge:#3d444d;--blue:#4493f8;--green:#3fb950;--red:#f85149;--amber:#d29922;--bluebg:#0c2d6b;--greenbg:#0f3d1f;--redbg:#4c1519;--amberbg:#3b2a00}}
+text{font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--fg);text-anchor:middle}
+.bg{fill:var(--bg);stroke:var(--edge)}
+.t{font-size:18px;font-weight:600}
+.s{font-size:14px;fill:var(--mute)}
+.l{stroke:var(--line);stroke-width:2.5;fill:none}
+.n{fill:var(--bluebg);stroke:var(--blue);stroke-width:2.5}
+.br{stroke:var(--amber);stroke-width:2.5;fill:none;stroke-dasharray:6 5}
+.pill{fill:var(--amberbg);stroke:var(--amber);stroke-width:2}
+.am{font-size:15px;font-weight:600}
+.red{font-size:15px;font-weight:600;fill:var(--red)}
+.grn{font-size:15px;font-weight:600;fill:var(--green)}
+.ah{fill:var(--line)}.aha{fill:var(--amber)}
+.halo{fill:none;stroke:var(--amber);stroke-width:4;opacity:0;animation:halo 20s linear infinite}
+.tok{fill:var(--blue);stroke:var(--bg);stroke-width:2;transform:translate(83px,150px);animation:tok 20s linear infinite}
+@keyframes tok{0%{transform:translate(83px,150px)}5%{transform:translate(241px,150px)}10%{transform:translate(399px,150px)}15%{transform:translate(557px,150px)}17%{transform:translate(610px,150px)}21%{transform:translate(610px,290px)}23%{transform:translate(557px,290px)}28%{transform:translate(399px,290px)}33%{transform:translate(241px,290px)}38%{transform:translate(83px,290px)}40%{transform:translate(30px,290px)}44%{transform:translate(30px,150px)}46%{transform:translate(83px,150px)}51%{transform:translate(241px,150px)}56%{transform:translate(399px,150px);fill:var(--blue)}59%{transform:translate(399px,94px);fill:var(--amber)}67%{transform:translate(399px,94px);fill:var(--amber)}68%{transform:translate(399px,62px);fill:var(--amber)}73%{transform:translate(557px,62px);fill:var(--amber)}77%{transform:translate(557px,150px);fill:var(--blue)}79%{transform:translate(610px,150px)}83%{transform:translate(610px,290px)}85%{transform:translate(557px,290px)}89%{transform:translate(399px,290px)}93%{transform:translate(241px,290px)}96%{transform:translate(83px,290px)}97.5%{transform:translate(30px,290px)}99%{transform:translate(30px,150px)}100%{transform:translate(83px,150px)}}
+@keyframes halo{0%,59%{opacity:0}61%,67%{opacity:1}70%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" class="aha"/></marker>
+</defs>
+<rect class="bg" x=".5" y=".5" width="639" height="399" rx="10"/>
+
+<path class="l" d="M83 150H610V290H30V150Z" stroke-linejoin="round"/>
+<path class="l" marker-end="url(#a)" d="M150 150H165"/><path class="l" marker-end="url(#a)" d="M308 150H323"/><path class="l" marker-end="url(#a)" d="M466 150H481"/>
+<path class="l" marker-end="url(#a)" d="M610 212V224"/>
+<path class="l" marker-end="url(#a)" d="M490 290H475"/><path class="l" marker-end="url(#a)" d="M332 290H317"/><path class="l" marker-end="url(#a)" d="M174 290H159"/>
+<path class="l" marker-end="url(#a)" d="M30 228V216"/>
+
+<path class="br" marker-end="url(#b)" d="M399 134V82"/>
+<path class="br" marker-end="url(#b)" d="M446 62H480"/>
+<path class="br" marker-end="url(#b)" d="M557 82V132"/>
+<text class="red" x="388" y="113" style="text-anchor:end">deny</text>
+<text class="grn" x="546" y="113" style="text-anchor:end">continue</text>
+
+<circle class="n" cx="83" cy="150" r="13"/><text class="t" x="83" y="190">prompt</text><text class="s" x="83" y="209">you ask</text>
+<circle class="n" cx="241" cy="150" r="13"/><text class="t" x="241" y="190">route</text><text class="s" x="241" y="209">pick a model</text>
+<circle class="n" cx="399" cy="150" r="13"/><text class="t" x="399" y="190">policy</text><text class="s" x="399" y="209">allowed?</text>
+<circle class="n" cx="557" cy="150" r="13"/><text class="t" x="557" y="190">act</text><text class="s" x="557" y="209">tool runs</text>
+<circle class="n" cx="557" cy="290" r="13"/><text class="t" x="557" y="330">review</text><text class="s" x="557" y="349">check the work</text>
+<circle class="n" cx="399" cy="290" r="13"/><text class="t" x="399" y="330">gate</text><text class="s" x="399" y="349">may it merge?</text>
+<circle class="n" cx="241" cy="290" r="13"/><text class="t" x="241" y="330">record</text><text class="s" x="241" y="349">audit and cost</text>
+<circle class="n" cx="83" cy="290" r="13"/><text class="t" x="83" y="330">learn</text><text class="s" x="83" y="349">propose fixes</text>
+
+<circle class="tok" r="8"/>
+<rect class="pill" x="354" y="42" width="90" height="40" rx="20"/><text class="am" x="399" y="67">ask</text>
+<rect class="halo" x="354" y="42" width="90" height="40" rx="20"/>
+<rect class="pill" x="482" y="42" width="146" height="40" rx="20"/><text class="am" x="555" y="67">operator grants</text>
+<text class="s" x="320" y="383">Blue: the normal path. Amber: a denied call that needs a grant.</text>
+</svg>

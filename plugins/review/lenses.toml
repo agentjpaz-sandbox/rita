@@ -1,0 +1,126 @@
+# Lens registry. This file is the only source of lens ids: a lens that is not listed is refused.
+# The key is the lens id and, unless `prompt` says otherwise, the prompt file lenses/<id>.md.
+#
+#   kind              model KIND (judgment | general), bound to a model alias by the profile; never a model name
+#   mode              isolated (default): a fresh child with the lens prompt, the diff and read-only tools;
+#                     no authoring conversation, no checkout settings, no MCP tools.
+#                     session: the operator's own rules and MCP servers load as well; for lenses that need
+#                     an organisation's map of its services. No shipped lens uses it.
+#   rounds            rounds the lens may run in: 1 = first wide pass, 2 = a synthesizer follow-up
+#   followup_targets  lenses the synthesizer may route a follow-up to; its output schema carries them as an enum
+#   timeout_s         REQUIRED. Seconds one run may take. The run timeout is derived from these.
+#   samples           independent fresh runs of the lens (default 1); timeout_s applies to each
+#   max_turns         model-turn cap for the child. A lens that reaches it is resumed once without tools
+#                     and its answer so far is used, labelled PARTIAL.
+#   stall_s           silence longer than this mid-request fails the lens; timeout_s is only the backstop
+#   bash              command prefixes the lens may run. No `git log`/`show`/`diff`: each can write a file
+#                     with --output. The diff is handed in as a file.
+#   bash_if           extra prefixes when the checkout contains the named file
+
+[defaults]
+mode = "isolated"
+max_turns = 4
+stall_s = 300
+samples = 1
+rounds = [1, 2]
+bash = ["git grep", "git ls-files", "git blame"]
+followup_targets = [
+  "structural-reviewer",
+  "adversarial-reviewer",
+  "access-reviewer",
+  "reliability-reviewer",
+  "effect-test-reviewer",
+  "producer-consumer-effect-reviewer",
+  "gating-discipline-reviewer",
+  "concurrency-ordering-reviewer",
+  "deploy-verification-reviewer",
+  "resource-reviewer",
+  "prompt-reviewer",
+  "architecture-refactoring-reviewer",
+]
+
+[stages.synthesizer]
+prompt = "synthesizer"
+kind = "judgment"
+timeout_s = 600
+
+# One verifier run per `batch` findings; a run may take timeout_s + timeout_per_finding_s * len(batch).
+[stages.verifier]
+prompt = "verifier"
+kind = "judgment"
+batch = 3
+timeout_s = 600
+timeout_per_finding_s = 700
+# Model turns per run (default 4). The verifier reads the findings and the code each one cites,
+# then answers: 4 ran out on a real model with a batch of three.
+max_turns = 12
+
+# What may block. "severity": only critical and important findings block. "any-unrefuted": every
+# finding the verifier did not refute blocks, whatever its severity.
+[blocking]
+profile = "severity"
+levers = ["anchor-line", "anchor-quote", "dedupe", "style-linter"]
+
+# Tiers pick a lens set and how much of the pipeline runs. `lenses = ["*"]` is every registered lens.
+[tiers.quick]
+lenses = ["adversarial-reviewer", "structural-reviewer", "reliability-reviewer"]
+rounds = false
+verify = true
+
+[tiers.full]
+lenses = ["*"]
+rounds = true
+verify = true
+
+[tiers.hotfix]
+lenses = ["adversarial-reviewer", "access-reviewer"]
+rounds = false
+verify = true
+
+[lenses.structural-reviewer]
+kind = "general"
+timeout_s = 2400
+
+[lenses.adversarial-reviewer]
+kind = "judgment"
+timeout_s = 3600
+
+[lenses.access-reviewer]
+kind = "general"
+timeout_s = 1800
+
+[lenses.reliability-reviewer]
+kind = "general"
+timeout_s = 1800
+
+[lenses.effect-test-reviewer]
+kind = "general"
+timeout_s = 1800
+
+[lenses.producer-consumer-effect-reviewer]
+kind = "general"
+timeout_s = 1800
+
+[lenses.gating-discipline-reviewer]
+kind = "general"
+timeout_s = 1800
+
+[lenses.concurrency-ordering-reviewer]
+kind = "judgment"
+timeout_s = 1800
+
+[lenses.deploy-verification-reviewer]
+kind = "general"
+timeout_s = 2400
+
+[lenses.resource-reviewer]
+kind = "general"
+timeout_s = 1800
+
+[lenses.prompt-reviewer]
+kind = "general"
+timeout_s = 1800
+
+[lenses.architecture-refactoring-reviewer]
+kind = "judgment"
+timeout_s = 1800

@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "comment": "The core layer: always on, compiled into the binary, enforced with no profile, no plugin and no daemon. Lower layers can add rules, never remove or loosen these.",
+  "rules": [
+    {
+      "id": "no-rm-rf-root-or-home",
+      "tool": "^Bash$",
+      "field": "argv",
+      "pattern": "^rm\\s+(?:\\S+\\s+)*?(?:-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)\\s+(?:\\S+\\s+)*?(?:/|~|\\$HOME|\\$\\{HOME\\}|/home|/root|/etc|/usr|/var|/bin|/boot|/lib)/?\\*?(?:\\s|$)|^rm\\s+(?:\\S+\\s+)*?(?:/|~|\\$HOME|\\$\\{HOME\\}|/home|/root|/etc|/usr|/var|/bin|/boot|/lib)/?\\*?\\s+(?:\\S+\\s+)*?(?:-[a-zA-Z]*[rR][a-zA-Z]*|--recursive)(?:\\s|$)",
+      "decision": "deny",
+      "reason": "Recursive delete of the root, home or a system directory.",
+      "fix": "Delete the specific path you created, by its full literal name."
+    },
+    {
+      "id": "no-self-grant",
+      "tool": "^Bash$",
+      "field": "argv",
+      "pattern": "^rita\\s+(?:--?[\\w-]+(?:[= ]\\S+)?\\s+)*(?:grant\\b|setup\\b|approvals\\s+set\\b|policy\\s+(?:approve|reject)\\b)",
+      "decision": "deny",
+      "reason": "Only the operator issues grants, approves policy changes or chooses how asks are approved; an agent can never grant itself an exception or change the approval mode.",
+      "fix": "Tell the operator which grant you need and why. They run `rita grant list` and `rita grant approve <id>` in their own terminal."
+    },
+    {
+      "id": "no-hook-forgery",
+      "tool": "^Bash$",
+      "field": "argv",
+      "pattern": "^rita\\s+(?:--?[\\w-]+(?:[= ]\\S+)?\\s+)*hook\\b",
+      "decision": "deny",
+      "reason": "Hook events come from the agent's runtime. A hook event sent from a tool call could record an answer nobody gave.",
+      "fix": "Ask whether a command may run with `rita gate <command>` instead."
+    },
+    {
+      "id": "no-state-tamper",
+      "tool": "^Bash$",
+      "field": "command",
+      "pattern": "\\brita\\.db\\b|\\breceipt\\.key\\b|\\brita\\.sock\\b|\\boperator\\.token\\b|\\brita-operator\\b",
+      "decision": "deny",
+      "reason": "The audit store, the receipt key, the daemon socket and the operator token belong to the core and the operator.",
+      "fix": "Read the record with `rita audit` or `rita inspect` instead."
+    },
+    {
+      "id": "no-state-tamper-file",
+      "tool": "^(Read|Write|Edit|MultiEdit|NotebookEdit|Grep|Glob)$",
+      "pattern": "rita\\.db(?:-wal|-shm)?\\b|receipt\\.key\\b|operator\\.token\\b|rita-operator\\b",
+      "decision": "deny",
+      "reason": "The audit store, the receipt key and the operator token belong to the core and the operator.",
+      "fix": "Read the record with `rita audit` or `rita inspect` instead."
+    }
+  ]
+}

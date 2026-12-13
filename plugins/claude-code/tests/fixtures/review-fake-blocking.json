@@ -1,0 +1,94 @@
+{
+ "ok": true,
+ "result": {
+  "exit_code": 10,
+  "exit_meaning": "blocking findings",
+  "complete": true,
+  "verdict": "blocking",
+  "receipt": {
+   "body": {
+    "diff_sha256": "8116693dd57f022f450cc2bf91383fcef613bf679e45da93545e46753174a175",
+    "findings": {
+     "counts": {
+      "advisory": 0,
+      "blocking": 1,
+      "duplicates": 0,
+      "invalid": 0,
+      "rejected": 0,
+      "unverified": 0
+     },
+     "items": [
+      {
+       "file": "src/pay.py",
+       "hash": "69ff834fa89d0149021a373cb698108b28d1e4fa4b0dba3696d7c812bf07d1b9",
+       "id": "adversarial-reviewer-1",
+       "line": 42,
+       "outcome": "confirmed",
+       "severity": "critical"
+      }
+     ]
+    },
+    "inputs": {
+     "lenses.toml": "1d530e30fbb09e60068aef6840f115ba5569c69d6bac96bede755cc959020c7d",
+     "prompts": "958e9d2101b92b6094818c90d3c56b5ade3caf2f016962add7b9b5ef41f86df0"
+    },
+    "issued_at": "2026-12-12T18:01:37Z",
+    "key_id": "ed25519:dac073e0123bdea5",
+    "kind": "review.verdict",
+    "lenses": [
+     "adversarial-reviewer",
+     "reliability-reviewer",
+     "structural-reviewer"
+    ],
+    "parent": null,
+    "reviewer": {
+     "engine": "fake",
+     "isolated": true,
+     "models": {
+      "adversarial-reviewer": "fake-model",
+      "reliability-reviewer": "fake-model",
+      "structural-reviewer": "fake-model"
+     }
+    },
+    "schema": "receipt/v1",
+    "subject": {
+     "base_sha": "",
+     "head_sha": "31922ae83151fd61c8e134cda0ee4c56c15674eb",
+     "repo": ""
+    },
+    "tier": "quick",
+    "verdict": "blocking"
+   },
+   "digest": "d1772bdb307a63927d42691b0cb20ee65eaee8688ec79e3f72e8c70f185c6a35",
+   "signature": {
+    "alg": "ed25519",
+    "key_id": "ed25519:dac073e0123bdea5",
+    "public_key": "/FHNjmIYoaONpH7QAjDwWAgW7RO6MwOsXeuRFUiQgCU=",
+    "value": "VWFktDovtjlwH6K0imK+ioMT3/9BszeWYxRAhyfbjI4pVHTQOr1KEPvxYiyfslvTIFgxDe/2JP4Ml5XNxsxJBg=="
+   }
+  },
+  "summary": {
+   "engine": "fake",
+   "tier": "quick",
+   "findings": [
+    {
+     "claim": "Untrusted input is passed to eval, so a caller can run arbitrary code.",
+     "counterexample": "the input `__import__('os').system('id')` is executed instead of parsed",
+     "evidence": "src/pay.py:42: discount = eval(request.args.get(\"discount\", \"0\"))",
+     "file": "src/pay.py",
+     "id": "adversarial-reviewer-1",
+     "lens": "adversarial-reviewer",
+     "line": 42,
+     "quote": "discount = eval(request.args.get(\"discount\", \"0\"))",
+     "severity": "critical",
+     "verification": "VERIFIED"
+    }
+   ],
+   "incomplete_reasons": [],
+   "verdict": "blocking"
+  },
+  "error": null,
+  "metered_calls": 3
+ },
+ "audit_seq": 12
+}

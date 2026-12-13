@@ -1,0 +1,15 @@
+{
+ "name": "a diff is reviewed with the fake model and a key file from the config",
+ "invoke": "run",
+ "args": {
+  "diff": "diff --git a/src/pay.py b/src/pay.py\nindex 3b1f0aa..77aa001 100644\n--- a/src/pay.py\n+++ b/src/pay.py\n@@ -38,6 +38,8 @@ def quote(request, cart):\n     subtotal = sum(item.price * item.qty for item in cart.items)\n     rate = TAX_RATES.get(cart.region, DEFAULT_RATE)\n     total = subtotal * (1 + rate)\n+    discount = parse_discount(request.args.get(\"discount\", \"0\"), ceiling=subtotal)\n+    total = total - discount\n     return Quote(subtotal=subtotal, total=round(total, 2))\n \n \n",
+  "head_sha": "9c4d2e1f0a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d"
+ },
+ "config": {
+  "model": "fake",
+  "signing_key_path": "tests/fixtures/test-key.pem"
+ },
+ "expect": {
+  "ok": true
+ }
+}

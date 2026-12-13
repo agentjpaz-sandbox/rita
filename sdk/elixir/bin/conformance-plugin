@@ -1,0 +1,8 @@
+#!/bin/sh
+# The Elixir conformance plugin as a process, for proto/conformance/run.py:
+#   proto/conformance/run.py --name elixir -- sdk/elixir/bin/conformance-plugin
+# Compiles quietly first (build output goes to stderr, never to the protocol stream).
+set -e
+cd "$(dirname "$0")/.."
+MIX_ENV=prod mix compile </dev/null 1>&2      # </dev/null: mix must not eat the first request
+exec elixir -pa _build/prod/lib/rita_sdk/ebin -e 'Rita.Stdio.run(Rita.Conformance)'

@@ -1,0 +1,12 @@
+{
+  "name": "seeded red: an unknown theme is refused",
+  "invoke": "use",
+  "args": {
+    "name": "no-such-theme",
+    "local_file": "/nonexistent/local.toml"
+  },
+  "expect": {
+    "ok": false,
+    "error_contains": "no theme named"
+  }
+}

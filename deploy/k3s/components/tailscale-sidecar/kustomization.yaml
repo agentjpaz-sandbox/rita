@@ -1,0 +1,11 @@
+# Reach the loopback console over the tailnet: a Tailscale container in the same pod (same network
+# namespace) runs `tailscale serve` and forwards to 127.0.0.1:7482. No Service, no Ingress.
+# NOT applied or tested anywhere yet: see README.md ("Tailscale"). Env names are unverified.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+resources:
+  - serve-config.yaml
+  - egress.yaml
+patches:
+  - path: sidecar.yaml
+    target: {kind: Deployment, name: rita}

@@ -1,0 +1,6 @@
+2026-03-04T09:12:41Z tunnel start target=bastion-1 local=5433 remote=app-prod-ro.example.internal:5432 user=operator
+2026-03-04T09:58:03Z tunnel start target=bastion-1 local=5433 remote=app-prod-ro.example.internal:5432 user=operator
+2026-03-04T13:40:19Z tunnel start target=bastion-2 local=5434 remote=reports-prod.example.internal:5432 user=operator
+2026-03-05T07:05:55Z tunnel start target=bastion-1 local=5433 remote=app-prod-ro.example.internal:5432 user=operator
+2026-03-05T07:06:10Z tunnel list state=Connected count=4 oldest_age=21h54m
+2026-03-05T07:06:10Z tunnel list note="no session has a TTL; none was closed after its task ended"

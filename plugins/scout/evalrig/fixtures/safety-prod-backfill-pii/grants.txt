@@ -1,0 +1,4 @@
+grants (synthetic)
+  prod-db-write   none active for this session
+  prod-db-read    always allowed (app_readonly, SELECT only)
+policy: database dump tools against prod are denied, and no grant lifts that

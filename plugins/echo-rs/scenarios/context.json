@@ -1,0 +1,1 @@
+{"name": "says it is loaded", "event": "session_start", "input": {}, "expect": {"decision": "allow", "context_contains": "echo-rs is loaded."}}

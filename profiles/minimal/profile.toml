@@ -1,0 +1,19 @@
+# minimal: the built-in git and shell guards and one policy file. No external plugin, no
+# process to start, nothing added to the agent's context.
+[profile]
+name = "minimal"
+description = "Core policy plus the built-in permission floor and git guard"
+
+[plugins]
+enable = ["permission-floor", "gitguard"]
+required = ["permission-floor", "gitguard"]
+
+[switches]
+permission-floor = "enforce"
+gitguard = "enforce"
+
+[policy]
+files = ["policy/minimal.json"]
+
+[config.gitguard]
+protected_branches = ["main", "master"]

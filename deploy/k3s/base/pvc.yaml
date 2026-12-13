@@ -1,0 +1,12 @@
+# The SQLite store (audit record, grants, receipt key). ReadWriteOnce: this is why the
+# Deployment has one replica and the Recreate strategy.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: rita-state
+  namespace: rita
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 1Gi

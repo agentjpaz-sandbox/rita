@@ -1,0 +1,40 @@
+{
+  "name": "15-invoke-errors",
+  "description": "An action's own error and an unknown action are error replies.",
+  "exchange": [
+    {
+      "send": {
+        "v": 1,
+        "id": "1",
+        "invoke": "status",
+        "args": {
+          "target": "nowhere"
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": "1",
+        "error": {
+          "code": "unknown_target"
+        }
+      }
+    },
+    {
+      "send": {
+        "v": 1,
+        "id": "2",
+        "invoke": "destroy",
+        "args": {}
+      }
+    },
+    {
+      "expect": {
+        "id": "2",
+        "error": {
+          "code": "unknown_action"
+        }
+      }
+    }
+  ]
+}

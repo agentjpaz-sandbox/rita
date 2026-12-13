@@ -1,0 +1,54 @@
+{
+  "name": "17-api-mask",
+  "description": "A plugin asks the core for masking tokens; the reply carries tokens, never the key.",
+  "exchange": [
+    {
+      "send": {
+        "v": 1,
+        "id": "1",
+        "event": "pre_tool",
+        "session": "s1",
+        "input": {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "conformance-mask"
+          },
+          "cwd": "/work"
+        }
+      }
+    },
+    {
+      "expect": {
+        "api": "mask.tokens",
+        "id": "a1",
+        "args": {
+          "values": [
+            {
+              "kind": "EMAIL",
+              "value": "User@Example.com"
+            }
+          ],
+          "scope": []
+        }
+      }
+    },
+    {
+      "send": {
+        "api_reply": "a1",
+        "ok": true,
+        "value": {
+          "tokens": [
+            "<EMAIL:7f0f7592>"
+          ],
+          "key": "salt"
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": "1",
+        "context": "masked=<EMAIL:7f0f7592>"
+      }
+    }
+  ]
+}

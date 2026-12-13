@@ -1,0 +1,185 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rita/proto/v1/manifest.schema.json",
+  "title": "plugin.toml",
+  "type": "object",
+  "required": [
+    "plugin"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "plugin": {
+      "type": "object",
+      "required": [
+        "name",
+        "kinds",
+        "protocol"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "version": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "kinds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "adapter",
+              "guard",
+              "router",
+              "loop",
+              "review",
+              "gate",
+              "delegate",
+              "infra",
+              "channel",
+              "skill",
+              "learn",
+              "app"
+            ]
+          }
+        },
+        "protocol": {
+          "type": "integer",
+          "const": 1
+        },
+        "required": {
+          "type": "boolean",
+          "description": "A crash or timeout of a required plugin denies. A profile can also mark a plugin required; it cannot un-mark it."
+        }
+      }
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tier": {
+          "enum": [
+            "builtin",
+            "warm",
+            "on_demand"
+          ],
+          "description": "Default on_demand."
+        },
+        "command": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Program and arguments. A first element with a slash is relative to the plugin directory."
+        },
+        "transport": {
+          "enum": [
+            "stdio"
+          ],
+          "description": "http on loopback is reserved."
+        },
+        "deadline_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 60000,
+          "description": "Time budget per event. Default 250 (builtin, warm) or 2000 (on_demand)."
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "events": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "session_start",
+              "prompt",
+              "pre_tool",
+              "post_tool",
+              "session_end"
+            ]
+          }
+        },
+        "secrets": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "network": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "writes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "store": {
+          "type": "boolean"
+        },
+        "meter": {
+          "type": "boolean"
+        }
+      }
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "context_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "model_calls": {
+          "type": "string"
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "actions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "deadline_ms": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3600000
+          },
+          "grant": {
+            "type": "string",
+            "description": "The grant that must be active before the action runs; without it the core asks."
+          },
+          "writes": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

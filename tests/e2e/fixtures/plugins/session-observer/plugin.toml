@@ -1,0 +1,18 @@
+[plugin]
+name = "session-observer"
+version = "0.1.0"
+description = "Test fixture: writes down every session_end (and prompt) it is sent, for the session-end scenario"
+kinds = ["learn"]
+protocol = 1
+
+[run]
+tier = "warm"
+command = ["python3", "main.py"]
+deadline_ms = 2000
+
+[capabilities]
+events = ["prompt", "session_end"]
+
+[cost]
+context_tokens = 0
+model_calls = "none"

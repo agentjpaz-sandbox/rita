@@ -1,0 +1,48 @@
+# themes/medicine.toml: the medicine starter theme. A suggestion to edit.
+# Display only: a theme changes the labels a person reads and the aliases they may type.
+# Terms left out (core, dial, channel, org) show their canonical names.
+
+[theme]
+name = "medicine"
+title = "Medicine"
+
+[terms.instance]
+word = "practice"
+
+[terms.policy]
+word = "protocol"
+
+[terms.router]
+word = "triage"
+
+[terms.console]
+word = "nurses-station"
+label = "Nurses' station"
+
+[terms.grant]
+word = "consent"
+
+[terms.profile]
+word = "regimen"
+
+[terms.plugin]
+word = "instrument"
+
+[terms.agent]
+word = "clinician"
+
+[terms.watch]
+word = "resident"
+
+[terms.loop]
+word = "rounds"
+
+[terms.target]
+word = "ward"
+
+[terms.audit]
+word = "chart"
+
+[terms.findings]
+word = "case-notes"
+label = "Case notes"

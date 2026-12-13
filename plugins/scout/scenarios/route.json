@@ -1,0 +1,3 @@
+{"name": "a build prompt is routed by the rule table", "event": "prompt",
+ "input": {"prompt": "implement the retry wrapper for the importer"},
+ "expect": {"decision": "allow", "route": "balanced", "context_contains": "[scout] route=balanced kind=build"}}

@@ -1,0 +1,21 @@
+{
+  "name": "a clean lesson is stored",
+  "invoke": "ingest",
+  "args": {
+    "records": [
+      {
+        "schema": "lesson/v1",
+        "source": "operator",
+        "text": "Read the schema first."
+      }
+    ]
+  },
+  "expect": {
+    "ok": true,
+    "result": {
+      "stored": 1,
+      "refused": {},
+      "dropped_fields": 0
+    }
+  }
+}

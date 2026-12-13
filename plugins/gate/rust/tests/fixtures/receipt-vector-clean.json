@@ -1,0 +1,60 @@
+{
+ "comment": "receipt/v1 cross-language vector. Signed with the RFC 8032 section 7.1 TEST 3 key (public, for tests only). `canonical_body` is the exact UTF-8 text that was signed and hashed.",
+ "public_key": "/FHNjmIYoaONpH7QAjDwWAgW7RO6MwOsXeuRFUiQgCU=",
+ "key_id": "ed25519:dac073e0123bdea5",
+ "canonical_body": "{\"diff_sha256\":\"1b5976ff5108814a56c4d6a8b09b79f0981901dc2033c3ce2fb4b5385e2215ef\",\"findings\":{\"counts\":{\"advisory\":0,\"blocking\":0,\"duplicates\":0,\"invalid\":0,\"rejected\":0,\"unverified\":0},\"items\":[]},\"inputs\":{\"lenses.toml\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"prompts\":\"1111111111111111111111111111111111111111111111111111111111111111\"},\"issued_at\":\"2026-01-02T03:04:05Z\",\"key_id\":\"ed25519:dac073e0123bdea5\",\"kind\":\"review.verdict\",\"lenses\":[\"adversarial-reviewer\",\"reliability-reviewer\",\"structural-reviewer\"],\"parent\":null,\"reviewer\":{\"engine\":\"fake\",\"isolated\":true,\"models\":{\"adversarial-reviewer\":\"fake-model\",\"reliability-reviewer\":\"fake-model\",\"structural-reviewer\":\"fake-model\"}},\"schema\":\"receipt/v1\",\"subject\":{\"base_sha\":\"3b1f0aa9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3\",\"head_sha\":\"9c4d2e1f0a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d\",\"pr\":7,\"repo\":\"acme/café ✓\"},\"tier\":\"quick\",\"verdict\":\"clean\"}",
+ "receipt": {
+  "body": {
+   "schema": "receipt/v1",
+   "kind": "review.verdict",
+   "subject": {
+    "head_sha": "9c4d2e1f0a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d",
+    "base_sha": "3b1f0aa9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3",
+    "repo": "acme/café ✓",
+    "pr": 7
+   },
+   "diff_sha256": "1b5976ff5108814a56c4d6a8b09b79f0981901dc2033c3ce2fb4b5385e2215ef",
+   "lenses": [
+    "adversarial-reviewer",
+    "reliability-reviewer",
+    "structural-reviewer"
+   ],
+   "tier": "quick",
+   "verdict": "clean",
+   "findings": {
+    "counts": {
+     "blocking": 0,
+     "advisory": 0,
+     "rejected": 0,
+     "unverified": 0,
+     "duplicates": 0,
+     "invalid": 0
+    },
+    "items": []
+   },
+   "reviewer": {
+    "engine": "fake",
+    "isolated": true,
+    "models": {
+     "structural-reviewer": "fake-model",
+     "adversarial-reviewer": "fake-model",
+     "reliability-reviewer": "fake-model"
+    }
+   },
+   "inputs": {
+    "lenses.toml": "0000000000000000000000000000000000000000000000000000000000000000",
+    "prompts": "1111111111111111111111111111111111111111111111111111111111111111"
+   },
+   "parent": null,
+   "key_id": "ed25519:dac073e0123bdea5",
+   "issued_at": "2026-01-02T03:04:05Z"
+  },
+  "digest": "a20ee99318b41d3de76715ab1b283c6537322e85db3b5664536f03c0fd2f40ac",
+  "signature": {
+   "alg": "ed25519",
+   "key_id": "ed25519:dac073e0123bdea5",
+   "public_key": "/FHNjmIYoaONpH7QAjDwWAgW7RO6MwOsXeuRFUiQgCU=",
+   "value": "EVVKL3TlkYeurfbrhFrLGnJ9xseJ9kv5ssC6Jj36TJ0mDWf6XY0z+FiPbfg4E2gaI0HPZIJhi7yyCd494fs8Bg=="
+  }
+ }
+}

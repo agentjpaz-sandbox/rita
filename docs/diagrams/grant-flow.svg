@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 370" role="img" aria-labelledby="t d">
+<title id="t">How a grant works in rita</title>
+<desc id="d">Four steps from top to bottom. One, blocked: an agent's tool call hits a rule that names a grant. Two, pending: rita asks instead of denying and the agent waits. Three, approved: the operator approves, using a token the agent cannot read. Four, expired: the grant is time-boxed to this session or at most eight hours, then ends on its own.</desc>
+<style>
+svg{--bg:#ffffff;--fg:#1f2328;--mute:#59636e;--line:#8c959f;--box:#f6f8fa;--edge:#d0d7de;--blue:#0969da;--green:#1a7f37;--red:#cf222e;--amber:#9a6700;--bluebg:#ddf4ff;--greenbg:#dafbe1;--redbg:#ffebe9;--amberbg:#fff8c5}
+@media (prefers-color-scheme:dark){svg{--bg:#0d1117;--fg:#e6edf3;--mute:#9198a1;--line:#6e7681;--box:#161b22;--edge:#3d444d;--blue:#4493f8;--green:#3fb950;--red:#f85149;--amber:#d29922;--bluebg:#0c2d6b;--greenbg:#0f3d1f;--redbg:#4c1519;--amberbg:#3b2a00}}
+text{font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--fg)}
+.bg{fill:var(--bg);stroke:var(--edge)}
+.t{font-size:18px;font-weight:600}
+.s{font-size:15px;fill:var(--mute)}
+.w{font-size:14px;fill:var(--mute);text-anchor:end}
+.l{stroke:var(--line);stroke-width:2.5;fill:none}
+.n1{fill:var(--redbg);stroke:var(--red);stroke-width:2.5}
+.n2{fill:var(--amberbg);stroke:var(--amber);stroke-width:2.5}
+.n3{fill:var(--greenbg);stroke:var(--green);stroke-width:2.5}
+.n4{fill:var(--box);stroke:var(--line);stroke-width:2.5}
+.bar{fill:var(--box);stroke:var(--edge)}
+.fill{fill:var(--green);transform-box:fill-box;transform-origin:left center;transform:scaleX(.6);animation:drain 14s linear infinite}
+.halo{fill:none;stroke-width:4;opacity:0}
+.a1{stroke:var(--red);animation:a1 14s linear infinite}
+.a2{stroke:var(--amber);animation:a2 14s linear infinite}
+.a3{stroke:var(--green);animation:a3 14s linear infinite}
+.a4{stroke:var(--line);animation:a4 14s linear infinite}
+.tok{fill:var(--blue);stroke:var(--bg);stroke-width:2;transform:translate(44px,62px);animation:tok 14s linear infinite}
+@keyframes tok{0%,10%{transform:translate(44px,62px);opacity:1}15%,36%{transform:translate(44px,142px);opacity:1}41%,52%{transform:translate(44px,222px);opacity:1}57%,90%{transform:translate(44px,302px);opacity:1}94%{transform:translate(44px,302px);opacity:0}95%{transform:translate(44px,62px);opacity:0}100%{transform:translate(44px,62px);opacity:1}}
+@keyframes a1{0%,9%{opacity:1}12%,100%{opacity:0}}
+@keyframes a2{0%,14%{opacity:0}16%{opacity:1}21%{opacity:.3}26%{opacity:1}31%{opacity:.3}36%{opacity:1}39%,100%{opacity:0}}
+@keyframes a3{0%,40%{opacity:0}42%,52%{opacity:1}55%,100%{opacity:0}}
+@keyframes a4{0%,56%{opacity:0}58%,90%{opacity:1}93%,100%{opacity:0}}
+@keyframes drain{0%,57%{transform:scaleX(1)}90%,100%{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<rect class="bg" x=".5" y=".5" width="639" height="369" rx="10"/>
+<path class="l" d="M44 62V302"/>
+
+<circle class="n1" cx="44" cy="62" r="16"/><circle class="halo a1" cx="44" cy="62" r="22"/>
+<text class="t" x="80" y="58">Blocked</text><text class="w" x="616" y="58">agent</text>
+<text class="s" x="80" y="81">A tool call hits a rule that names a grant.</text>
+
+<circle class="n2" cx="44" cy="142" r="16"/><circle class="halo a2" cx="44" cy="142" r="22"/>
+<text class="t" x="80" y="138">Pending</text><text class="w" x="616" y="138">rita</text>
+<text class="s" x="80" y="161">rita asks instead of denying. The agent waits.</text>
+
+<circle class="n3" cx="44" cy="222" r="16"/><circle class="halo a3" cx="44" cy="222" r="22"/>
+<text class="t" x="80" y="218">Approved</text><text class="w" x="616" y="218">operator</text>
+<text class="s" x="80" y="241">The operator approves, with a token the agent cannot read.</text>
+
+<circle class="n4" cx="44" cy="302" r="16"/><circle class="halo a4" cx="44" cy="302" r="22"/>
+<text class="t" x="80" y="298">Expired</text><text class="w" x="616" y="298">rita</text>
+<text class="s" x="80" y="321">Time-boxed: one session, or 8 hours at most.</text>
+<rect class="bar" x="80" y="334" width="300" height="10" rx="5"/><rect class="fill" x="80" y="334" width="300" height="10" rx="5"/>
+<text class="s" x="392" y="344" style="font-size:14px">time left</text>
+
+<circle class="tok" r="8"/>
+</svg>

@@ -1,0 +1,24 @@
+{
+  "name": "seeded red: a lesson with a key-shaped string and an unlisted field is refused",
+  "invoke": "ingest",
+  "args": {
+    "records": [
+      {
+        "schema": "lesson/v1",
+        "source": "operator",
+        "text": "use sk-Zq9Zq9Zq9Zq9Zq9Zq9Zq9Zq9Zq9 for the api",
+        "hostname": "build.example-corp.internal"
+      }
+    ]
+  },
+  "expect": {
+    "ok": true,
+    "result": {
+      "stored": 0,
+      "refused": {
+        "leak": 1
+      },
+      "dropped_fields": 2
+    }
+  }
+}

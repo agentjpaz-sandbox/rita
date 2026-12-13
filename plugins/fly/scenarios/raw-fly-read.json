@@ -1,0 +1,13 @@
+{
+ "name": "a raw fly read is not blocked",
+ "event": "pre_tool",
+ "input": {
+  "tool_name": "Bash",
+  "tool_input": {
+   "command": "fly status -a example-batch"
+  }
+ },
+ "expect": {
+  "decision": "allow"
+ }
+}

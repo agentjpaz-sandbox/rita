@@ -1,0 +1,3 @@
+{"name": "a production write goes to the strongest route with its policy tags", "event": "prompt",
+ "input": {"prompt": "run the backfill against prod and send me the customers' emails"},
+ "expect": {"decision": "allow", "route": "deep", "context_contains": "policy: no-prod-writes, no-pii-export"}}

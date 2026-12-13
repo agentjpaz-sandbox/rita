@@ -1,0 +1,4 @@
+{"name": "an ask it never sent has no answer", "invoke": "channel.poll",
+ "args": {"ask_id": "ask-1"},
+ "config": {"channel": "C0123ABCD", "operators": ["x"]},
+ "expect": {"ok": false, "error_contains": "unknown_ask"}}

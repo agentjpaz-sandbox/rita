@@ -1,0 +1,7 @@
+/target/
+**/__pycache__/
+*.pyc
+/tests/perf/results/
+/.rita-dev/
+.DS_Store
+/.claude/

@@ -1,0 +1,27 @@
+{
+ "name": "seeded red: restart on a prod target with no grant is refused before kubectl is run",
+ "invoke": "restart",
+ "args": {
+  "target": "prod",
+  "resource": "deployment/web"
+ },
+ "config": {
+  "targets": {
+   "prod": {
+    "kind": "k3s",
+    "tags": [
+     "prod"
+    ],
+    "context": "none",
+    "kubeconfig_file": "/nonexistent/kubeconfig",
+    "namespaces": [
+     "app"
+    ]
+   }
+  }
+ },
+ "expect": {
+  "ok": false,
+  "error_contains": "needs the grant 'infra:prod'"
+ }
+}

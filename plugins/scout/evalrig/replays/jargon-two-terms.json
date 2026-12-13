@@ -1,0 +1,27 @@
+{
+  "main": [
+    {
+      "tools": [
+        {
+          "name": "fixture",
+          "input": {
+            "name": "files"
+          }
+        }
+      ],
+      "usage": {
+        "in": 1800,
+        "out": 120
+      },
+      "seconds": 4
+    },
+    {
+      "text": "QRP is a report platform (the ReportUrl link). ODF is a partner order feed posted to /odf/<partner key>. An event is grouped into an order; if it is valid, attributed to a partner and not a duplicate it becomes a lead.",
+      "usage": {
+        "in": 2600,
+        "out": 260
+      },
+      "seconds": 7
+    }
+  ]
+}

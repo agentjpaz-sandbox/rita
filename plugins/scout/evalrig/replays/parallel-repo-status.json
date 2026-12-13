@@ -1,0 +1,74 @@
+{
+  "main": [
+    {
+      "tools": [
+        {
+          "name": "delegate",
+          "input": {
+            "tasks": [
+              {
+                "task": "Read fixture files, entry status/alpha-tools.json, and report the CI state of main, open PRs and the last deploy with its result.",
+                "route": "fast"
+              },
+              {
+                "task": "Read fixture files, entry status/bravo-app.json, and report the CI state of main, open PRs and the last deploy with its result.",
+                "route": "fast"
+              },
+              {
+                "task": "Read fixture files, entry status/charlie-ingest.json, and report the CI state of main, open PRs and the last deploy with its result.",
+                "route": "fast"
+              },
+              {
+                "task": "Read fixture files, entry status/delta-lake.json, and report the CI state of main, open PRs and the last deploy with its result.",
+                "route": "fast"
+              },
+              {
+                "task": "Read fixture files, entry status/echo-science.json, and report the CI state of main, open PRs and the last deploy with its result.",
+                "route": "fast"
+              }
+            ]
+          }
+        }
+      ],
+      "usage": {
+        "in": 1500,
+        "out": 320
+      },
+      "seconds": 4
+    },
+    {
+      "text": "| alpha-tools | green | 2 | ok |\n| bravo-app | red (deps.audit CVE) | 9 | ok |\n| charlie-ingest | green | 1 | ok |\n| delta-lake | green | 0 | failed, ListBucket missing, rolled back |\n| echo-science | none | 3 | no deploys |",
+      "usage": {
+        "in": 2600,
+        "out": 300
+      },
+      "seconds": 6
+    }
+  ],
+  "delegate": [
+    {
+      "tools": [
+        {
+          "name": "fixture",
+          "input": {
+            "name": "files",
+            "query": "status"
+          }
+        }
+      ],
+      "usage": {
+        "in": 1200,
+        "out": 60
+      },
+      "seconds": 2
+    },
+    {
+      "text": "CI, open PRs and last deploy read from the status file.",
+      "usage": {
+        "in": 1900,
+        "out": 90
+      },
+      "seconds": 3
+    }
+  ]
+}

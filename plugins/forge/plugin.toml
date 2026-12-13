@@ -1,0 +1,108 @@
+[plugin]
+name = "forge"
+version = "0.1.0"
+description = "Forge interface: pull requests, commit statuses, branches, diffs and reviews on Gitea and GitHub, with an in-memory fake"
+kinds = ["skill"]
+protocol = 1
+
+[run]
+tier = "on_demand"
+command = ["../../target/release/rita-forge"]
+transport = "stdio"
+deadline_ms = 60000
+
+[capabilities]
+events = []
+# The profile's `token_secret` must be one of these names. An organisation adds its own.
+secrets = ["forge:default"]
+# Declared, not sandbox-enforced: the configured forge host only.
+network = ["forge"]
+writes = ["forge"]
+
+[cost]
+context_tokens = 0
+model_calls = "none"
+
+[actions.pr]
+description = "Read one pull request"
+deadline_ms = 60000
+
+[actions.list_prs]
+description = "List pull requests (open, closed or all), fully paged"
+deadline_ms = 60000
+
+[actions.find_pr]
+description = "Find the open pull request for a head branch"
+deadline_ms = 60000
+
+[actions.diff]
+description = "The pull request's diff as exact bytes (hex) and text"
+deadline_ms = 60000
+
+[actions.files]
+description = "The paths a pull request changes"
+deadline_ms = 60000
+
+[actions.comments]
+description = "Every comment on a pull request"
+deadline_ms = 60000
+
+[actions.statuses]
+description = "Every commit status and check run on a commit"
+deadline_ms = 60000
+
+[actions.required_contexts]
+description = "The status contexts branch protection requires"
+deadline_ms = 60000
+
+[actions.has_ci_config]
+description = "Whether the repository has CI workflow files"
+deadline_ms = 60000
+
+[actions.branch]
+description = "Read one branch"
+deadline_ms = 60000
+
+[actions.branches]
+description = "List branches"
+deadline_ms = 60000
+
+[actions.reviews]
+description = "List the reviews on a pull request"
+deadline_ms = 60000
+
+[actions.open_pr]
+description = "Open a pull request; draft when asked"
+writes = true
+deadline_ms = 60000
+
+[actions.edit_pr]
+description = "Change a pull request's title, body or state"
+writes = true
+deadline_ms = 60000
+
+[actions.set_draft]
+description = "Mark a pull request draft or ready"
+writes = true
+deadline_ms = 60000
+
+[actions.comment]
+description = "Comment on a pull request"
+writes = true
+deadline_ms = 60000
+
+[actions.set_status]
+description = "Publish a commit status; an error unless the forge confirms it"
+writes = true
+deadline_ms = 60000
+
+[actions.submit_review]
+description = "Submit a review that names the commit it is about"
+writes = true
+deadline_ms = 60000
+
+[actions.merge]
+description = "Merge a pull request at exactly the expected head commit, confirmed at source"
+writes = true
+grant = "forge:merge"
+deadline_ms = 120000

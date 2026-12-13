@@ -1,0 +1,16 @@
+[plugin]
+name = "gitguard"
+version = "0.1.0"
+description = "Protects shared git history: no force-push to protected branches, no commits straight onto them where the profile says so"
+kinds = ["guard"]
+protocol = 1
+
+[run]
+tier = "builtin"
+
+[capabilities]
+events = ["pre_tool"]
+
+[cost]
+context_tokens = 0
+model_calls = "none"

@@ -1,0 +1,4 @@
+{"name": "a pull request is read from the fake forge", "invoke": "pr",
+ "args": {"repo": "acme/app", "n": 1},
+ "config": {"kind": "fake", "fake_seed": "scenarios/fixtures/forge.json"},
+ "expect": {"ok": true, "result": {"number": 1, "title": "Change on feature", "body": "", "state": "open", "draft": false, "merged": false, "head_ref": "feature", "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "base_ref": "main", "base_sha": "0000000000000000000000000000000000000000", "changed_files": 1}}}

@@ -1,0 +1,2 @@
+{"name": "a reference to a secret is not a secret", "event": "pre_tool",
+ "input": {"tool_name": "Write", "tool_input": {"file_path": "app.env", "content": "API_KEY=${API_KEY}\n"}}, "expect": {"decision": "allow"}}

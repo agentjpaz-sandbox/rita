@@ -1,0 +1,20 @@
+# The profile the instance runs. Mounted read-only at /etc/rita/profiles/deploy/profile.toml.
+# Replace it in an overlay; secrets never go here (use a Secret mounted as a file).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rita-profile
+  namespace: rita
+data:
+  profile.toml: |
+    [profile]
+    name = "deploy"
+    description = "Core policy plus the built-in permission floor and git guard"
+
+    [plugins]
+    enable = ["permission-floor", "gitguard"]
+    required = ["permission-floor", "gitguard"]
+
+    [switches]
+    permission-floor = "enforce"
+    gitguard = "enforce"

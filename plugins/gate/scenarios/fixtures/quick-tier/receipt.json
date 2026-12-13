@@ -1,0 +1,46 @@
+{
+  "body": {
+    "diff_sha256": "218b9909cd18673e8c4d4f141d09d89c41c5d12f2cebf8607b9fbd535a25e976",
+    "findings": {
+      "counts": {
+        "advisory": 1,
+        "blocking": 0,
+        "duplicates": 0,
+        "invalid": 0,
+        "rejected": 0,
+        "unverified": 0
+      },
+      "items": []
+    },
+    "inputs": {},
+    "issued_at": "2027-01-15T08:00:01Z",
+    "key_id": "ed25519:fe812c12f3ab4ce6",
+    "kind": "review.verdict",
+    "lenses": [
+      "adversarial-reviewer",
+      "structural-reviewer"
+    ],
+    "parent": null,
+    "reviewer": {
+      "engine": "child",
+      "isolated": true,
+      "models": {}
+    },
+    "schema": "receipt/v1",
+    "subject": {
+      "base_sha": "",
+      "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "pr": 1,
+      "repo": "acme/app"
+    },
+    "tier": "quick",
+    "verdict": "clean"
+  },
+  "digest": "6ce9d859846f3235fdc0fad3056248f70fa0fce83ca26658a5e5908560253c6d",
+  "signature": {
+    "alg": "ed25519",
+    "key_id": "ed25519:fe812c12f3ab4ce6",
+    "public_key": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=",
+    "value": "n03o9hD5R1ostHDXtwbtqvB2KXgxlhgyPwQvkKKTfq76GZAxvbvhBfQkUPK3RFZ5AcHZPSrHz7yP/oPcWupIBw=="
+  }
+}

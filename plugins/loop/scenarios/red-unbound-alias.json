@@ -1,0 +1,4 @@
+{"name": "seeded red: a stage alias with no model bound in the profile refuses the start",
+ "invoke": "start",
+ "args": {"kind": "investigate", "subject": "Q-1", "task": "x", "repo": "."},
+ "expect": {"ok": false, "error_contains": "alias:plan is not bound"}}

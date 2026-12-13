@@ -1,0 +1,41 @@
+# One workspace. Members are discovered by glob: add a crate or a Rust plugin by adding a directory.
+# A plugin that ships its own Rust binary keeps the crate in plugins/<name>/rust/ (the glob skips every other
+# plugin directory). Built-in plugins have no crate: crates/builtins compiles plugins/<name>/src/lib.rs directly.
+[workspace]
+resolver = "2"
+members = ["crates/*", "sdk/rust", "plugins/*/rust"]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+publish = false
+rust-version = "1.85"
+
+[workspace.dependencies]
+rita-sdk = { path = "sdk/rust" }
+rita-core = { path = "crates/core" }
+rita-store = { path = "crates/store", default-features = false }
+rita-builtins = { path = "crates/builtins" }
+rita-console = { path = "crates/console" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = { version = "0.8", default-features = false, features = ["parse"] }
+regex = { version = "1", default-features = false, features = ["std", "perf", "unicode-perl", "unicode-case"] }
+sha2 = "0.10"
+ed25519-compact = { version = "2", default-features = false, features = ["std"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+clap = { version = "4", default-features = false, features = ["std", "help", "usage", "error-context", "suggestions"] }
+# TLS for the forge plugin only (HTTPS to GitHub and Gitea): ring as the crypto backend, the Mozilla
+# root set bundled. Never a dependency of the core.
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+webpki-roots = "1"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 4
+strip = true
+
+[profile.dev]
+debug = "line-tables-only"

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rita/proto/v1/policy.schema.json",
+  "title": "Policy file",
+  "type": "object",
+  "required": [
+    "rules"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "decision"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "event": {
+            "enum": [
+              "pre_tool",
+              "prompt"
+            ]
+          },
+          "tool": {
+            "type": "string",
+            "description": "Regex on the tool name."
+          },
+          "field": {
+            "type": "string",
+            "description": "The tool_input field to match. Omit to match the whole input as JSON. The virtual field `argv` matches each simple command of a shell `command` as `program arg ...` (quotes removed, wrappers and directories dropped, `sh -c` looked into), so `^prog` means the program that runs, not text that mentions it."
+          },
+          "pattern": {
+            "type": "string",
+            "description": "Regex. Omit to match every call of the tool."
+          },
+          "decision": {
+            "const": "deny"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "fix": {
+            "type": "string"
+          },
+          "grant": {
+            "type": "string",
+            "description": "A grant the operator may issue; the rule then asks instead of denying."
+          }
+        }
+      }
+    }
+  }
+}

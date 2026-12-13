@@ -1,0 +1,9 @@
+# Low and never preempting: rita must not evict the workloads it watches. Patch the value per overlay.
+apiVersion: scheduling.k8s.io/v1
+kind: PriorityClass
+metadata:
+  name: rita-low
+value: -200
+preemptionPolicy: Never
+globalDefault: false
+description: rita control plane; yields to everything else on a small cluster

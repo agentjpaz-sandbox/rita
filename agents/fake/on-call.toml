@@ -1,0 +1,19 @@
+# The fake model for a headless on-call run (`rita agent start on-call`, backend `fake`): read the
+# signals, triage them, look at the production target, report one finding per triaged group and
+# propose a restart. The restart is a write on a production target, so it becomes a grant request.
+[model]
+usd_per_turn = 0.01
+
+[[step]]
+tool = "signals:read"
+[[step]]
+tool = "signals:triage"
+[[step]]
+tool = "infra:status"
+args = { target = "main" }
+[[step]]
+tool = "report:finding"
+for_each_result_of = "signals:triage"
+[[step]]
+tool = "infra:restart"
+args = { target = "main" }

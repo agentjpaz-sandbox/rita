@@ -1,0 +1,17 @@
+{
+  "v": 1,
+  "kind": "infra",
+  "source": "synthetic",
+  "targets": {
+    "main": {
+      "tags": ["production"],
+      "status": {"state": "degraded", "ready": "1/3", "last_deploy": "41"},
+      "logs": ["TimeoutError: payment client", "TimeoutError: payment client"]
+    },
+    "dev": {
+      "tags": ["dev"],
+      "status": {"state": "ok", "ready": "1/1", "last_deploy": "42"},
+      "logs": []
+    }
+  }
+}

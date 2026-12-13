@@ -1,0 +1,24 @@
+[package]
+name = "rita-loop"
+description = "The loop plugin: staged workflows as a state machine in code, one stage per run, state on a ledger"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+# Uses std::fs::File::lock (stable since 1.89) for the claim lock; do not inherit the workspace rust-version.
+
+[lib]
+name = "rita_loop"
+path = "src/lib.rs"
+
+[[bin]]
+name = "rita-loop-plugin"
+path = "src/main.rs"
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+rita-sdk.workspace = true
+# receipt/v1 verification and the call through the core, shared with the gate.
+rita-gate = { path = "../../gate/rust" }

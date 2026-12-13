@@ -1,0 +1,3 @@
+{"name": "seeded red: the configured word is denied", "event": "pre_tool", "config": {"deny_word": "zebra"},
+ "input": {"tool_name": "Bash", "tool_input": {"command": "say zebra"}},
+ "expect": {"decision": "deny", "rule": "echo-word", "reason_contains": "Fix: Remove the word"}}

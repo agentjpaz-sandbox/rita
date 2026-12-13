@@ -1,0 +1,16 @@
+{
+ "name": "seeded red: a raw kubectl write behind a cd and flags asks for raw-kubectl and names the provider's verbs",
+ "event": "pre_tool",
+ "input": {
+  "tool_name": "Bash",
+  "tool_input": {
+   "command": "cd deploy && kubectl --context lab -n app apply -f web.yaml"
+  }
+ },
+ "expect": {
+  "decision": "ask",
+  "rule": "raw-kubectl-write",
+  "grant": "raw-kubectl",
+  "reason_contains": "rita plugin invoke k3s plan"
+ }
+}

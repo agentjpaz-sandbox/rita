@@ -1,0 +1,56 @@
+//! The operator's session: `GET /login`, `POST /login` (token for a cookie), `POST /logout`,
+//! and `GET /api/v1/whoami`.
+
+use crate::guard::{self, Caller};
+use crate::http::Response;
+use crate::router::{param, Ctx, Reply};
+use serde_json::json;
+
+/// Only a path on this site: `/grants`, never `//other.example` or a full URL.
+fn safe_next(next: Option<&str>) -> &str {
+    match next {
+        Some(n) if n.starts_with('/') && !n.starts_with("//") && !n.contains('\\') && !n.contains(['\r', '\n']) => n,
+        _ => "/activity",
+    }
+}
+
+fn cookie(value: &str, max_age: i64) -> String {
+    format!("{}={value}; HttpOnly; SameSite=Strict; Path=/; Max-Age={max_age}", guard::COOKIE)
+}
+
+fn sign_in(c: &Ctx) -> Reply {
+    let p = c.params()?;
+    let next = safe_next(param(&p, "next")).to_string();
+    Ok(match guard::sign_in(c.st, param(&p, "token").unwrap_or("")) {
+        Ok(sid) => Response::redirect(&next).with_header("Set-Cookie", &cookie(&sid, guard::SESSION_MS / 1000)),
+        Err(why) => {
+            let mut chrome = c.chrome();
+            chrome.active = "";
+            Response::html(403, crate::pages::login(&chrome, &next, Some(&why)))
+        }
+    })
+}
+
+pub fn route(c: &Ctx) -> Option<Reply> {
+    match (c.api, c.seg) {
+        (false, ["login"]) if c.get() => {
+            let mut chrome = c.chrome();
+            chrome.active = "";
+            Some(Ok(Response::html(200, crate::pages::login(&chrome, safe_next(c.req.query("next")), None))))
+        }
+        (false, ["login"]) if c.post() => Some(sign_in(c)),
+        (false, ["logout"]) if c.post() => {
+            guard::sign_out(c.st, c.req);
+            Some(Ok(Response::redirect("/activity").with_header("Set-Cookie", &cookie("", 0))))
+        }
+        (true, ["whoami"]) if c.get() => {
+            let (login, node) = match c.caller {
+                Caller::Tailnet(id) => (id.login.as_str(), id.node.as_str()),
+                Caller::Local => ("", ""),
+            };
+            let operator = guard::signed_in(c.st, c.req) || (c.req.sent(guard::TOKEN_HEADER) && guard::operator(c.st, c.req).is_ok());
+            Some(Ok(Response::json(200, json!({"class": c.caller.class(), "login": login, "node": node, "operator": operator}))))
+        }
+        _ => None,
+    }
+}

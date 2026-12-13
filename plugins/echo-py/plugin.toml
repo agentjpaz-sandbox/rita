@@ -1,0 +1,24 @@
+[plugin]
+name = "echo-py"
+version = "0.1.0"
+description = "Example warm-tier guard written with the Python SDK, with one action"
+kinds = ["guard"]
+protocol = 1
+
+[run]
+tier = "warm"
+command = ["python3", "main.py"]
+transport = "stdio"
+deadline_ms = 250
+
+[capabilities]
+events = ["session_start", "pre_tool"]
+store = true
+
+[cost]
+context_tokens = 10
+model_calls = "none"
+
+[actions.count]
+description = "How many commands this plugin has denied"
+deadline_ms = 5000

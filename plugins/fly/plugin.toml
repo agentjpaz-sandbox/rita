@@ -1,0 +1,92 @@
+[plugin]
+name = "fly"
+version = "0.1.0"
+description = "Infra provider for Fly.io apps and Machines: the contract verbs over flyctl, and a reaper for idle Machines"
+kinds = ["infra", "skill"]
+protocol = 1
+
+[run]
+tier = "on_demand"
+command = ["python3", "main.py"]
+transport = "stdio"
+deadline_ms = 30000
+
+[capabilities]
+events = []
+secrets = ["fly-token"]
+network = ["api.fly.io", "api.machines.dev"]
+
+# Policy that holds whenever this provider is enabled: raw fly writes point at the verbs.
+[policy]
+files = ["policy/raw-fly.json"]
+
+# The skill text an agent reads is skill/SKILL.md. Its measured size must stay under this budget
+# (tests check it: characters / 4, rounded up).
+[cost]
+context_tokens = 1800
+model_calls = "none"
+
+[actions.list]
+description = "List the resources in a target"
+writes = false
+deadline_ms = 30000
+
+[actions.status]
+description = "Show one resource's state"
+writes = false
+deadline_ms = 60000
+
+[actions.logs]
+description = "Bounded log tail of one resource"
+writes = false
+deadline_ms = 60000
+
+[actions.plan]
+description = "Show what a change would do; always safe"
+writes = false
+deadline_ms = 180000
+
+[actions.apply]
+description = "Create or change resources; needs the plan_hash from plan"
+writes = true
+deadline_ms = 1800000
+
+[actions.exec]
+description = "Run an argv in a workload"
+writes = true
+deadline_ms = 330000
+
+[actions.scale]
+description = "Change a count or size within the target's bounds"
+writes = true
+deadline_ms = 150000
+
+[actions.restart]
+description = "Restart one workload"
+writes = true
+deadline_ms = 1000000
+
+[actions.destroy]
+description = "Delete one exact resource"
+writes = true
+deadline_ms = 150000
+
+[actions.cost]
+description = "Report resource use and an estimate of spend"
+writes = false
+deadline_ms = 60000
+
+[actions.verify]
+description = "Run the target's pre-registered post-conditions"
+writes = false
+deadline_ms = 600000
+
+[actions.reap_plan]
+description = "Name the Machines the reaper would destroy; changes nothing"
+writes = false
+deadline_ms = 60000
+
+[actions.reap]
+description = "Destroy Machines past their own TTL metadata"
+writes = true
+deadline_ms = 600000

@@ -1,0 +1,12 @@
+# A worked remote overlay with placeholder values only. Copy it, do not edit it in place.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+components:
+  - ../../components/tailscale-sidecar
+  - ../../components/runner
+images:
+  - name: rita
+    newName: rita
+    newTag: example-0000000

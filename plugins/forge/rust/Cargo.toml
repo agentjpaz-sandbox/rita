@@ -1,0 +1,22 @@
+[package]
+name = "rita-forge"
+description = "Forge interface for rita plugins: one trait, an in-memory fake, and Gitea and GitHub adapters"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+rita-sdk.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+rustls.workspace = true
+webpki-roots.workspace = true
+
+[[bin]]
+name = "rita-forge"
+path = "src/bin/rita-forge.rs"
+
+[[bin]]
+name = "fake-forge"
+path = "src/bin/fake-forge.rs"

@@ -1,0 +1,52 @@
+# rita on one machine with Docker Compose.
+#
+#   ./install.sh --compose        # builds the image from a prebuilt binary, then `docker compose up -d`
+#
+# There is no `ports:` section and there must never be one. rita binds 127.0.0.1 itself and refuses
+# anything else, so the containers share the host's network namespace (`network_mode: host`) and the
+# console is on the host's loopback only: http://127.0.0.1:7482. Publishing a port would need the
+# process to listen on the container's address, which it will not do.
+name: rita
+
+x-rita: &rita
+  image: rita:dev
+  pull_policy: never   # the image is built on this machine by install.sh; it is never pulled
+  network_mode: host
+  restart: unless-stopped
+  user: "65532:65532"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 256
+  mem_limit: 512m
+  tmpfs:
+    - /tmp:size=64m
+  environment:
+    RITA_HOME: /var/lib/rita
+    RITA_PROFILE_PATH: /etc/rita/profiles
+    RITA_PROFILE: deploy
+  volumes:
+    - rita-state:/var/lib/rita
+    - ./profile:/etc/rita/profiles/deploy:ro
+
+services:
+  daemon:
+    <<: *rita
+    command: [up, --foreground]
+    healthcheck:
+      test: [CMD, test, -S, /var/lib/rita/state/rita.sock]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+  console:
+    <<: *rita
+    command: [console, --bind, "127.0.0.1:7482"]
+    depends_on: [daemon]
+    healthcheck:
+      test: [CMD, bash, -c, "exec 3<>/dev/tcp/127.0.0.1/7482"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+volumes:
+  rita-state:

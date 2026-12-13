@@ -1,0 +1,31 @@
+{
+ "name": "seeded red: a write on a prod target with no grant is refused",
+ "invoke": "restart",
+ "args": {
+  "target": "prod",
+  "resource": "deployment/web",
+  "grant_id": "forged"
+ },
+ "config": {
+  "targets": {
+   "dev": {
+    "kind": "fake",
+    "tags": [
+     "dev"
+    ],
+    "state_file": "/nonexistent/rita-fake-infra-scenario.json"
+   },
+   "prod": {
+    "kind": "fake",
+    "tags": [
+     "prod"
+    ],
+    "state_file": "/nonexistent/rita-fake-infra-scenario.json"
+   }
+  }
+ },
+ "expect": {
+  "ok": false,
+  "error_contains": "grant_required"
+ }
+}

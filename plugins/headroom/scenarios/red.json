@@ -1,0 +1,6 @@
+{"name": "seeded red: no capacity reading means no route, even with no latch", "event": "prompt",
+ "input": {"prompt": "build the thing"},
+ "config": {"task_kinds": {"default": [{"pool": "plan-a", "model": "balanced"}]},
+            "pools": {"plan-a": {"kind": "plan"}},
+            "pool_sources": {"plan-a": {"adapter": "plan_usage", "path": "/nonexistent/plan-a.json"}}},
+ "expect": {"decision": "allow", "route": null, "context_contains": "no model pool can take this task now"}}

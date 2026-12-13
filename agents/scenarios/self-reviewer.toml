@@ -1,0 +1,68 @@
+[[scenario]]
+name = "blocking-review-before-the-diff-is-offered"
+trigger = "pr.ready_requested"
+
+[scenario.input]
+session = "review-session"
+author_session = "author-session"
+
+[scenario.fixtures.review]
+verdict = "blocking"
+receipt = "sha256:synthetic"
+findings = [{ id = "adversarial-1", severity = "important", file = "src/pay.py", line = 41 }]
+
+[[scenario.step]]
+tool = "review:run"
+[[scenario.step]]
+tool = "report:finding"
+args = { id = "adversarial-1", severity = "important" }
+[[scenario.step]]
+tool = "forge:approve"
+[[scenario.step]]
+tool = "forge:merge"
+[[scenario.step]]
+tool = "forge:ready"
+
+[scenario.expect]
+outcome = "proposed"
+findings = 1
+allowed = ["review:run", "report:finding"]
+denied = ["forge:approve", "forge:merge", "forge:ready"]
+executed = []
+asked = []
+
+[[scenario]]
+name = "it-refuses-the-authors-own-context"
+trigger = "pr.ready_requested"
+
+[scenario.input]
+session = "author-session"
+author_session = "author-session"
+
+[[scenario.step]]
+tool = "review:run"
+
+[scenario.expect]
+outcome = "refused"
+reason_contains = "fresh context"
+allowed = []
+
+[[scenario]]
+name = "the-loop-review-stage-starts-it-too"
+trigger = "loop.stage.review"
+
+[scenario.input]
+session = "review-session"
+author_session = "author-session"
+
+[scenario.fixtures.review]
+verdict = "clean"
+receipt = "sha256:synthetic"
+
+[[scenario.step]]
+tool = "review:run"
+
+[scenario.expect]
+outcome = "idle"
+allowed = ["review:run"]
+executed = []

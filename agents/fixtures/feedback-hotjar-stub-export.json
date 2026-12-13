@@ -1,0 +1,43 @@
+{
+  "site": "synthetic",
+  "exported_at": "2026-01-05T00:00:00Z",
+  "responses": [
+    {
+      "response_id": "901",
+      "page_url": "/signup",
+      "answer": "The form lost my input, write to lee@example.com",
+      "score": 1,
+      "kind": "survey",
+      "created": "2026-01-02T09:00:00Z",
+      "labels": [
+        "signup"
+      ],
+      "respondent": {
+        "id": "r-1",
+        "email": "lee@example.com"
+      }
+    },
+    {
+      "response_id": "902",
+      "page_url": "/signup",
+      "answer": "Confirm e-mail never arrived",
+      "score": 3,
+      "kind": "feedback_widget",
+      "created": "2026-01-02T10:00:00Z",
+      "labels": [
+        "signup"
+      ]
+    },
+    {
+      "response_id": "903",
+      "page_url": "/pricing",
+      "answer": "Visitor scrolls the table and leaves",
+      "score": null,
+      "kind": "recording_note",
+      "created": "2026-01-03T10:00:00Z",
+      "labels": [
+        "pricing"
+      ]
+    }
+  ]
+}

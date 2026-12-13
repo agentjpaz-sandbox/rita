@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "comment": "Profile layer of `minimal`. Deny-only: it adds to the core layer and cannot loosen it. Every shipped profile extends `minimal`, so these rules are on by default; they are not core rules, so a profile that does not extend `minimal` must add them itself.",
+  "rules": [
+    {
+      "id": "no-publish",
+      "tool": "^Bash$",
+      "field": "command",
+      "pattern": "\\b(?:npm|pnpm|yarn)\\s+publish\\b|\\bcargo\\s+publish\\b|\\btwine\\s+upload\\b|\\bgem\\s+push\\b",
+      "decision": "deny",
+      "grant": "publish",
+      "reason": "Publishing a package is visible to everyone and hard to take back."
+    },
+    {
+      "id": "no-console-write",
+      "tool": "^Bash$",
+      "field": "command",
+      "pattern": "/(?:grants|policy)/[^/\\s\"']+/(?:approve|deny|revoke|reject)\\b|/api/v1/dials/|https?://[^/\\s\"']+/dials/[^/\\s\"'?]|(?i:x-rita-operator-token)|\\brita_op=",
+      "decision": "deny",
+      "reason": "The console's write routes (deciding a grant or a policy change, moving a dial) are the operator's.",
+      "fix": "Tell the operator which grant you need and why. They decide in the console or with `rita grant` in their own terminal."
+    }
+  ]
+}

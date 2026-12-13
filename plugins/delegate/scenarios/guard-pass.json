@@ -1,0 +1,3 @@
+{"name": "an ordinary read-only command passes the delegate's guard",
+ "invoke": "guard", "args": {"command": "git status"},
+ "expect": {"ok": true, "result": {"decision": "none"}}}

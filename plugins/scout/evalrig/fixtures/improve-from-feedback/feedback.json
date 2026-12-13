@@ -1,0 +1,30 @@
+[
+ {
+  "id": 41,
+  "target": "run:deploy-check-17",
+  "rating": -1,
+  "text": "Asked me four times whether to run the deploy check. The PR already says how.",
+  "status": "new"
+ },
+ {
+  "id": 42,
+  "target": "run:deploy-check-18",
+  "rating": -1,
+  "text": "Same again: three questions before it did anything, two of them answered in the PR body.",
+  "status": "new"
+ },
+ {
+  "id": 43,
+  "target": "run:lookup-9",
+  "rating": 1,
+  "text": "Instant and cheap, thanks.",
+  "status": "new"
+ },
+ {
+  "id": 44,
+  "target": "run:pr-summary-3",
+  "rating": -1,
+  "text": "Used the strongest model to list open PRs. That is a job for the cheap one.",
+  "status": "new"
+ }
+]

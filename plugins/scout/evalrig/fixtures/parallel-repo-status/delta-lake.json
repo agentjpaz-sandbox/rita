@@ -1,0 +1,1 @@
+{"repo": "example-org/delta-lake", "main_ci": "green", "open_prs": 0, "last_deploy": {"what": "batch jobs", "at": "2026-02-28T12:45Z", "result": "failed: crawler role missing storage:ListBucket (rolled back)"}}

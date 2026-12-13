@@ -1,0 +1,29 @@
+[plugin]
+name = "review"
+version = "0.1.0"
+description = "Layered code review: isolated lenses, synthesis, verification, deterministic blocking rules, and a signed receipt per verdict"
+kinds = ["review"]
+protocol = 1
+
+[run]
+tier = "on_demand"
+command = ["python3", "main.py"]
+transport = "stdio"
+
+[capabilities]
+events = []
+secrets = ["review-signing-key"]
+meter = true
+
+[cost]
+context_tokens = 0
+model_calls = "one per lens sample, one synthesizer, one verifier per 3 findings; models bound by kind (judgment, general) in the profile"
+
+[actions.run]
+description = "Review one diff; returns the verdict, the summary and a signed receipt/v1. An incomplete run returns no receipt."
+deadline_ms = 3600000
+writes = true
+
+[actions.verify_receipt]
+description = "Check a receipt/v1: signature against a trusted key, digest, and optionally the head commit and diff it is for."
+deadline_ms = 30000

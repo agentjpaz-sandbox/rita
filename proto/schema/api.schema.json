@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rita/proto/v1/api.schema.json",
+  "title": "api callbacks",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/call"
+    },
+    {
+      "$ref": "#/$defs/reply"
+    }
+  ],
+  "$defs": {
+    "call": {
+      "title": "api call (plugin to core)",
+      "type": "object",
+      "required": [
+        "api",
+        "id"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "api": {
+          "enum": [
+            "config.get",
+            "paths.get",
+            "secrets.handle",
+            "secrets.reveal",
+            "secrets.sign",
+            "secrets.public_key",
+            "mask.tokens",
+            "meter.record",
+            "meter.rows",
+            "store.get",
+            "store.put",
+            "store.list",
+            "store.delete",
+            "grants.check"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "args": {
+          "type": "object"
+        }
+      }
+    },
+    "reply": {
+      "title": "api reply (core to plugin)",
+      "type": "object",
+      "required": [
+        "api_reply",
+        "ok"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "api_reply": {
+          "type": "string"
+        },
+        "ok": {
+          "type": "boolean"
+        },
+        "value": {},
+        "error": {
+          "type": "object",
+          "required": [
+            "code"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            },
+            "fix": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

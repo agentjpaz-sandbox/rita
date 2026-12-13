@@ -1,0 +1,48 @@
+{
+  "name": "16-api-sign",
+  "description": "A plugin signs through the core with a key handle; the reply carries the signature and key id, never the key.",
+  "exchange": [
+    {
+      "send": {
+        "v": 1,
+        "id": "1",
+        "event": "pre_tool",
+        "session": "s1",
+        "input": {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "conformance-sign"
+          },
+          "cwd": "/work"
+        }
+      }
+    },
+    {
+      "expect": {
+        "api": "secrets.sign",
+        "id": "a1",
+        "args": {
+          "handle": "secret://signing-key",
+          "data_hex": "636f6e666f726d616e6365"
+        }
+      }
+    },
+    {
+      "send": {
+        "api_reply": "a1",
+        "ok": true,
+        "value": {
+          "key_id": "ed25519:dac073e0123bdea5",
+          "public_key_hex": "fc51cd8e6218a1a38da47ed00230f0580816ed13ba3303ac5deb911548908025",
+          "signature_hex": "00"
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": "1",
+        "context": "signed=ed25519:dac073e0123bdea5"
+      }
+    }
+  ]
+}

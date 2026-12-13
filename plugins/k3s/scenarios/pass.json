@@ -1,0 +1,26 @@
+{
+ "name": "an unknown target is refused by name",
+ "invoke": "list",
+ "args": {
+  "target": "nowhere"
+ },
+ "config": {
+  "targets": {
+   "prod": {
+    "kind": "k3s",
+    "tags": [
+     "prod"
+    ],
+    "context": "none",
+    "kubeconfig_file": "/nonexistent/kubeconfig",
+    "namespaces": [
+     "app"
+    ]
+   }
+  }
+ },
+ "expect": {
+  "ok": false,
+  "error_contains": "unknown target 'nowhere'"
+ }
+}

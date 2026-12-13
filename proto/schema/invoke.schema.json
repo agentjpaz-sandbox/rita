@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rita/proto/v1/invoke.schema.json",
+  "title": "Invoke request (core to plugin)",
+  "type": "object",
+  "required": [
+    "v",
+    "invoke"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "v": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "type": "string"
+    },
+    "invoke": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The action's name, declared under [actions] in plugin.toml."
+    },
+    "args": {
+      "description": "The action's arguments. Any JSON value; an object by convention."
+    },
+    "session": {
+      "type": "string"
+    }
+  }
+}

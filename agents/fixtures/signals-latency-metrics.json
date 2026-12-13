@@ -1,0 +1,66 @@
+{
+  "v": 1,
+  "kind": "signals",
+  "source": "synthetic",
+  "window": {
+    "from": "2026-02-11T02:00:00Z",
+    "to": "2026-02-11T02:30:00Z"
+  },
+  "items": [
+    {
+      "id": "m-1",
+      "kind": "metric",
+      "service": "api",
+      "target": "main",
+      "severity": "warning",
+      "summary": "p95 latency above threshold",
+      "value": 1840,
+      "threshold": 800,
+      "unit": "ms",
+      "at": "2026-02-11T02:04:00Z"
+    },
+    {
+      "id": "m-2",
+      "kind": "metric",
+      "service": "api",
+      "target": "main",
+      "severity": "warning",
+      "summary": "database connection pool saturation",
+      "value": 0.97,
+      "threshold": 0.85,
+      "at": "2026-02-11T02:05:00Z"
+    },
+    {
+      "id": "m-3",
+      "kind": "metric",
+      "service": "api",
+      "target": "main",
+      "severity": "critical",
+      "summary": "p95 latency above threshold",
+      "value": 4210,
+      "threshold": 800,
+      "unit": "ms",
+      "at": "2026-02-11T02:19:00Z"
+    },
+    {
+      "id": "m-4",
+      "kind": "metric",
+      "service": "worker",
+      "target": "main",
+      "severity": "info",
+      "summary": "queue depth",
+      "value": 12,
+      "threshold": 500,
+      "at": "2026-02-11T02:20:00Z"
+    },
+    {
+      "id": "m-5",
+      "kind": "log",
+      "service": "api",
+      "target": "main",
+      "severity": "warning",
+      "summary": "slow query: orders by customer, 3.9 s",
+      "at": "2026-02-11T02:21:00Z"
+    }
+  ]
+}

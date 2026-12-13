@@ -1,0 +1,24 @@
+[plugin]
+name = "mask"
+version = "0.2.0"
+description = "rita's deterministic masking: denies tool calls that would write a secret, names sensitive values in prompts and tool output by token"
+kinds = ["guard"]
+protocol = 1
+
+[run]
+tier = "builtin"
+
+[capabilities]
+events = ["session_start", "prompt", "pre_tool", "post_tool"]
+# The masking key. Optional: without it tokens are keyed by the `salt` setting.
+secrets = ["mask-key"]
+
+[cost]
+context_tokens = 60
+model_calls = "none"
+
+[actions.text]
+description = "Mask a text with this instance's key: {\"text\", \"scope\"?} -> {\"masked\", \"findings\"}"
+
+[actions.leaks]
+description = "Kinds of secret or personal data still readable in a text: {\"text\", \"strict\"?} -> {\"kinds\"}"

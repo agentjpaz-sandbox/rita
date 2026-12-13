@@ -1,0 +1,6 @@
+# var/scout.local.yaml (current, synthetic)
+routing:
+  parallel: {max_workers: 6, fan_out_when: independent}
+agent:
+  ask_policy: "ask when unsure"
+lessons: []

@@ -1,0 +1,30 @@
+{
+  "name": "02-deny",
+  "description": "A deny carries the reason, the rule id and the fix.",
+  "exchange": [
+    {
+      "send": {
+        "v": 1,
+        "id": "1",
+        "event": "pre_tool",
+        "session": "s1",
+        "input": {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "run conformance-deny"
+          },
+          "cwd": "/work"
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": "1",
+        "decision": "deny",
+        "reason": "denied by conformance",
+        "rule": "conf-deny",
+        "fix": "do something else"
+      }
+    }
+  ]
+}

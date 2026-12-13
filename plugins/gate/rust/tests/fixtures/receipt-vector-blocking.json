@@ -1,0 +1,69 @@
+{
+ "comment": "receipt/v1 cross-language vector. Signed with the RFC 8032 section 7.1 TEST 3 key (public, for tests only). `canonical_body` is the exact UTF-8 text that was signed and hashed.",
+ "public_key": "/FHNjmIYoaONpH7QAjDwWAgW7RO6MwOsXeuRFUiQgCU=",
+ "key_id": "ed25519:dac073e0123bdea5",
+ "canonical_body": "{\"diff_sha256\":\"89ac4771444f3afde5a2afd68abd45b70f9d2076db3997abd531e70f4e75e1f1\",\"findings\":{\"counts\":{\"advisory\":0,\"blocking\":1,\"duplicates\":0,\"invalid\":0,\"rejected\":0,\"unverified\":0},\"items\":[{\"file\":\"src/pay.py\",\"hash\":\"0f2ca2520cfa907354ab0c697c1bd0aac2a4701dc17bb035ba5c5366d69a2294\",\"id\":\"adversarial-reviewer-1\",\"line\":41,\"outcome\":\"confirmed\",\"severity\":\"critical\"}]},\"inputs\":{\"lenses.toml\":\"0000000000000000000000000000000000000000000000000000000000000000\",\"prompts\":\"1111111111111111111111111111111111111111111111111111111111111111\"},\"issued_at\":\"2026-01-02T03:04:05Z\",\"key_id\":\"ed25519:dac073e0123bdea5\",\"kind\":\"review.verdict\",\"lenses\":[\"adversarial-reviewer\",\"reliability-reviewer\",\"structural-reviewer\"],\"parent\":null,\"reviewer\":{\"engine\":\"fake\",\"isolated\":true,\"models\":{\"adversarial-reviewer\":\"fake-model\",\"reliability-reviewer\":\"fake-model\",\"structural-reviewer\":\"fake-model\"}},\"schema\":\"receipt/v1\",\"subject\":{\"base_sha\":\"3b1f0aa9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3\",\"head_sha\":\"9c4d2e1f0a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d\",\"pr\":7,\"repo\":\"acme/shop\"},\"tier\":\"quick\",\"verdict\":\"blocking\"}",
+ "receipt": {
+  "body": {
+   "schema": "receipt/v1",
+   "kind": "review.verdict",
+   "subject": {
+    "head_sha": "9c4d2e1f0a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d",
+    "base_sha": "3b1f0aa9e8d7c6b5a4f3e2d1c0b9a8f7e6d5c4b3",
+    "repo": "acme/shop",
+    "pr": 7
+   },
+   "diff_sha256": "89ac4771444f3afde5a2afd68abd45b70f9d2076db3997abd531e70f4e75e1f1",
+   "lenses": [
+    "adversarial-reviewer",
+    "reliability-reviewer",
+    "structural-reviewer"
+   ],
+   "tier": "quick",
+   "verdict": "blocking",
+   "findings": {
+    "counts": {
+     "blocking": 1,
+     "advisory": 0,
+     "rejected": 0,
+     "unverified": 0,
+     "duplicates": 0,
+     "invalid": 0
+    },
+    "items": [
+     {
+      "id": "adversarial-reviewer-1",
+      "hash": "0f2ca2520cfa907354ab0c697c1bd0aac2a4701dc17bb035ba5c5366d69a2294",
+      "severity": "critical",
+      "file": "src/pay.py",
+      "line": 41,
+      "outcome": "confirmed"
+     }
+    ]
+   },
+   "reviewer": {
+    "engine": "fake",
+    "isolated": true,
+    "models": {
+     "structural-reviewer": "fake-model",
+     "adversarial-reviewer": "fake-model",
+     "reliability-reviewer": "fake-model"
+    }
+   },
+   "inputs": {
+    "lenses.toml": "0000000000000000000000000000000000000000000000000000000000000000",
+    "prompts": "1111111111111111111111111111111111111111111111111111111111111111"
+   },
+   "parent": null,
+   "key_id": "ed25519:dac073e0123bdea5",
+   "issued_at": "2026-01-02T03:04:05Z"
+  },
+  "digest": "a2f0b73d6d92a794f22165a3fc4c71fe38f3ee3c54f28dd8df73cae3842f2041",
+  "signature": {
+   "alg": "ed25519",
+   "key_id": "ed25519:dac073e0123bdea5",
+   "public_key": "/FHNjmIYoaONpH7QAjDwWAgW7RO6MwOsXeuRFUiQgCU=",
+   "value": "ke/Fmf1ivTFZY/J0GhoyF4yvBsZJKxJx6kG8wRx8YBFly11yIjVXjTNjRDllOIs05EOsNRq1EWtZ80h+bQTvBg=="
+  }
+ }
+}

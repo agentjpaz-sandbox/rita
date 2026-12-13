@@ -1,0 +1,27 @@
+[finding]
+schema = 1
+id = "2026-12-12-send-schema-questions-to-the-no-model-lookup"
+title = "Send schema questions to the no-model lookup"
+date = "2026-12-12"
+kind = "lesson"
+status = "proposed"
+
+[observed]
+profile = "personal"
+sessions = 1
+rita_version = "0.0.0"
+
+[evidence]
+before = 0.8
+after = 0.8
+gate_scenarios_failed = 0
+verdict = "kept"
+
+[change]
+files = []
+applies = "auto_after_gate"
+
+[provenance]
+candidate = "38c26a0588f499a7"
+proposal_sha256 = "76311f249d037c9271ead83696c9b9c152298f9694fc59904a2957f9d3bca3ec"
+content_sha256 = "439a06ff06e4bfc129b2574b60c6b04fd2f63b347472670d1c12007dc6e60e0e"

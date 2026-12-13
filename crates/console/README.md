@@ -1,0 +1,103 @@
+# rita-console
+
+The rita console: one small web server for Activity, Grants, Rules, Policy changes, Usage, Dials, Evals and Plugins.
+A library (`rita_console`) plus a standalone binary (`rita-console`). Depends on `serde_json` only;
+the HTTP server is `std::net`, one thread per connection.
+
+## Rules it enforces
+
+| Rule | Where | Behaviour |
+| --- | --- | --- |
+| Bind | `src/bind.rs` `classify_bind` | `127.0.0.1`/`::1`, or an address in `100.64.0.0/10` / `fd7a:115c:a1e0::/48` that `tailscale ip` lists as this node's. Anything else (`0.0.0.0`, LAN, public, an unconfirmed tailnet-range address, a host name) is a startup error, exit 2, before a socket exists. No flag, environment variable or config key overrides it. |
+| Peer | `bind::allowed_peer` | A connection from outside loopback and the tailnet range is dropped at accept. |
+| Host | `src/guard.rs` | Every request, `/healthz` included: `Host` must be this server (or a configured `--host` name), else 421. |
+| Origin | `src/guard.rs` | Every non-GET: an `Origin` that is not this server, or `Sec-Fetch-Site: cross-site`, is 403. |
+| Caller | `src/guard.rs`, `src/tailnet.rs` | Loopback or this node's own address is `local`. Another tailnet peer is resolved with `tailscale whois --json` (3 s limit, cached 60 s) and must be in `--allow-user` or `--allow-tag`; any failure is 403. A tailnet bind with an empty allowlist does not start. |
+| Operator token | `src/token.rs`, `src/guard.rs` | Every write (approve, deny, revoke a grant; move a dial) needs the operator token: `X-Rita-Operator-Token` / `Authorization: Bearer`, or the `rita_op` session cookie from `/login` together with an `Origin`. Reads are open to local and allowlisted callers. Loopback alone never authorises a write, because an agent on the machine can reach loopback too. An agent's shell call to a write route is also denied before it runs by `no-console-write`, a rule of the `minimal` profile (on in every shipped profile; not a core rule, so absent with no profile). |
+| Grants | `src/grants.rs` | Approve for the asking session or for a duration; both end within 8 hours. A longer duration is 400, not shortened. Only pending asks are approved or denied; only active grants are revoked. |
+| Policy changes | `src/routes/policy.rs` | A saved change to the profile or policy files that loosens the policy in force is not applied; it waits on `/policy` with a diff of the effective policy. Approve or reject needs the operator token. The id in the request must be the change that waits (else 409), so the operator approves the diff they were shown. |
+| Dials | `src/dials.rs`, `src/routes/dials.rs` | Guardrail and masking dials cannot be moved from the console; a budget can go down, never up; a free dial keeps its kind (a number stays a number). A move that passes is handed to the backend as a policy edit: tightening applies at once, loosening waits on `/policy` for the operator. The answer says which (`applied`, `policy_change`). |
+
+The token is 64 hex characters in `RITA_OPERATOR_DIR/operator.token` (default
+`~/.config/rita-operator/operator.token`), mode 0600, created on first start. This is the same file
+and format as `rita_core::operator`, so the console and `rita grant` share one token. It is refused
+when others can read it, or when it sits inside a `--workspace` directory or any git checkout.
+
+## Pages and API
+
+HTML (server-rendered, no script, CSP `default-src 'none'`; follows the device's dark mode; tables
+fold into cards on a narrow screen): `/activity`, `/grants`, `/rules`, `/usage`, `/dials`, `/evals`,
+`/plugins`, `/policy`, `/login`. The navigation is built from each route file's `//! nav:` line. Form posts: `/login`, `/logout`, `/grants/{id}/approve|deny|revoke`,
+`/policy/{id}/approve|reject`, `/dials/{name}`.
+
+JSON under `/api/v1`:
+
+| Route | Auth | Body or answer |
+| --- | --- | --- |
+| `GET activity?after_seq=&session=&decision=&limit=` | read | `{"records":[...],"next_seq":N}` |
+| `GET grants?status=pending\|active\|expired\|denied\|revoked`, `GET grants/{id}` | read | grants; `state` is `status` with expiry applied |
+| `POST grants/{id}/approve` | operator | `{"scope":"session"}` or `{"scope":"duration","duration_ms":N}` (or `"duration":"30m"`) |
+| `POST grants/{id}/deny`, `POST grants/{id}/revoke` | operator | the grant |
+| `GET policy` | read | `{"held": why the last reload was not applied or null, "change": {"id","status","opened_ms","diff":[...]} or null}` |
+| `POST policy/{id}/approve`, `POST policy/{id}/reject` | operator | the state after the decision |
+| `GET rules`, `GET usage`, `GET plugins`, `GET dials`, `GET evals` | read | |
+| `POST dials/{name}` | operator | `{"value":"<setting>"}`; the dial as in force, plus `requested`, `applied`, `policy_change` |
+| `GET whoami` | read | `{"class":"local"\|"tailnet","login":..,"node":..,"operator":bool}` |
+| `GET /healthz` | none (Host still checked) | `{"ok":true}` |
+
+## Data
+
+Everything shown or changed goes through `data::ConsoleData`, so this crate does not depend on the
+core. Two implementations exist:
+
+- `rita console` (`crates/cli/src/commands/console.rs`) backs it with this instance's store and
+  the engine's `inspect` report. A decision is one compare-and-set on the grant's status
+  (`Store::grant_decide`), a signed receipt for approvals, and an audit row (`grant_approved`,
+  `grant_denied`, `grant_revoked`); if the audit row cannot be written the decision is undone.
+- `data::MemoryData` is in memory, for this crate's tests and `rita-console --demo`.
+
+What `rita console` shows from real data, and what it cannot yet:
+
+| Page | Real | Not there yet |
+| --- | --- | --- |
+| Activity | Every audit row: session, event, tool, decision, rule, layer, plugin, grant, reason; device and repository per session, from the session tracker (`crates/cli/src/sessions.rs`) | Rows with no session (policy, a grant decided without one) have no device or repository |
+| Grants | The grant store; approve, deny, revoke | "Requested" always reads "this session": the core opens an ask with no requested scope, and nothing upstream (rule, approval mode, hook input) names a duration. Filling it needs core lines |
+| Rules | Every rule in force with layer, hash, grant and source, from `inspect` | Drift between devices and conflicts: there is one device |
+| Usage | Meter rows by day, plugin, model, purpose; plugin calls, wall time, timeouts, errors | CPU and memory read "not measured" |
+| Plugins | Loaded and switched-off plugins, kinds, tier, switch, capabilities, health from measured errors | Context tokens: declared only; measured reads "not measured" |
+| Dials | The profile's `[dials]` values. A move is audited (`dial_requested`), saved to the active profile's own `profile.toml` (one line changed, checked by parsing it back), and judged by the engine (the daemon's, or this process's): lowering `budget_*` applies at once; any other change waits as the pending policy change. A profile that no longer loads is put back | Lists and tables are not moved here; a profile that ships with rita is not edited (copy it to the config directory first) |
+| Evals | Scenario scores a plugin ships (`<plugin>/evalrig/baseline.json`), the learn gate's decisions (`state/plugins/*/decisions.jsonl`), and `review.run`, `gate.evaluate`, `scout.eval` runs from the audit record | Live rig scores, review verdicts and variant comparison: nothing stores them |
+
+## Add a route
+
+Add `src/routes/<name>.rs` exporting `pub fn route(c: &Ctx) -> Option<Reply>`; `build.rs` registers
+it. A route that changes anything calls `c.operator()?` first.
+
+## Run
+
+```sh
+rita console                                   # http://127.0.0.1:7482 over this instance's store
+cargo run -p rita-console -- --demo            # the same pages over synthetic data, without the core
+```
+
+## Test
+
+```sh
+cargo test -j2 -p rita-console                 # tests against the library and rita-console
+tests/e2e/run.py console control-plane         # the phase-2 gate through the real rita binary
+```
+
+Covered: bind matrix, Host and Origin, token required for writes, whois allowlist against the stub
+`tests/e2e/fixtures/tailscale-stub/tailscale`, grant approve/deny/revoke/expiry/cap, dial limits and
+every page rendering. One test uses `unshare -n` and `python3` for a real socket on a tailnet-range
+address and prints `tailnet-bind: SKIPPED` when they are missing.
+
+## Not done
+
+- No device-token routes for a fleet (`POST /api/v1/events`, opening a pending grant remotely):
+  there is no remote store to serve.
+- Evals shows no live scores and no variant comparison: nothing on an instance stores them. No channel or
+  notifier announcement of a decision; the audit row is the record.
+- The operator signs in by pasting the token; there is no one-time code.
+- Flags only; nothing reads console settings from a config file.
+- Not run against a real Tailscale.

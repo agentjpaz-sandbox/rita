@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 408" role="img" aria-labelledby="t d">
+<title id="t">Metering and the budget check</title>
+<desc id="d">Model calls from the agent, the router and review all land in one ledger, where every call is priced. The ledger gives usage by plugin, by model and by day, and feeds the budget check. Under the cap, work goes on. Over the cap, it stops. Stale or missing data also means stop: missing data is never treated as headroom.</desc>
+<style>
+svg{--bg:#ffffff;--fg:#1f2328;--mute:#59636e;--line:#8c959f;--box:#f6f8fa;--edge:#d0d7de;--blue:#0969da;--green:#1a7f37;--red:#cf222e;--amber:#9a6700;--bluebg:#ddf4ff;--greenbg:#dafbe1;--redbg:#ffebe9;--amberbg:#fff8c5}
+@media (prefers-color-scheme:dark){svg{--bg:#0d1117;--fg:#e6edf3;--mute:#9198a1;--line:#6e7681;--box:#161b22;--edge:#3d444d;--blue:#4493f8;--green:#3fb950;--red:#f85149;--amber:#d29922;--bluebg:#0c2d6b;--greenbg:#0f3d1f;--redbg:#4c1519;--amberbg:#3b2a00}}
+text{font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--fg);text-anchor:middle}
+.bg{fill:var(--bg);stroke:var(--edge)}
+.b{fill:var(--box);stroke:var(--edge);stroke-width:1.5}
+.t{font-size:18px;font-weight:600}
+.u{font-size:16px;font-weight:600}
+.s{font-size:15px;fill:var(--mute)}
+.m{font-size:14px;fill:var(--mute)}
+.w{font-weight:600}
+.st{text-anchor:start}.en{text-anchor:end}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+.l{stroke:var(--line);stroke-width:2;fill:none}
+.ld{stroke-dasharray:6 5}
+.cb{fill:var(--bluebg);stroke:var(--blue);stroke-width:2}
+.cg{fill:var(--greenbg);stroke:var(--green);stroke-width:2}
+.cr{fill:var(--redbg);stroke:var(--red);stroke-width:2}
+.ca{fill:var(--amberbg);stroke:var(--amber);stroke-width:2}
+.fb{fill:var(--blue)}.fg{fill:var(--green)}.fr{fill:var(--red)}.fa{fill:var(--amber)}.fm{fill:var(--mute)}
+.sb{stroke:var(--blue)}.sg{stroke:var(--green)}.sr{stroke:var(--red)}.sa{stroke:var(--amber)}
+.tok{fill:var(--blue);stroke:var(--bg);stroke-width:2}
+.hl{fill:none;stroke-width:4;opacity:0}
+.ah{fill:var(--line)}
+.ta{animation:ta 12s linear infinite;transform:translate(180px,96px)}
+.tb{animation:tb 12s linear infinite;transform:translate(180px,120px)}
+.tc{animation:tc 12s linear infinite;transform:translate(180px,144px)}
+.td{animation:td 12s linear infinite;transform:translate(280px,210px)}
+.bar{transform-box:fill-box;transform-origin:left center;animation:bar 12s ease-out infinite}
+.h1{animation:h1 12s linear infinite}.h3{animation:h3 12s linear infinite}
+@keyframes ta{0%{transform:translate(150px,70px)}10%{transform:translate(215px,110px)}11%{transform:translate(215px,110px);opacity:0}49%{transform:translate(150px,70px);opacity:0}50%{transform:translate(150px,70px);opacity:1}60%{transform:translate(215px,110px)}61%{transform:translate(215px,110px);opacity:0}100%{transform:translate(150px,70px);opacity:0}}
+@keyframes tb{0%{transform:translate(150px,120px);opacity:0}4%{transform:translate(150px,120px);opacity:1}14%{transform:translate(215px,120px)}15%{transform:translate(215px,120px);opacity:0}53%{transform:translate(150px,120px);opacity:0}54%{transform:translate(150px,120px);opacity:1}64%{transform:translate(215px,120px)}65%{transform:translate(215px,120px);opacity:0}100%{transform:translate(150px,120px);opacity:0}}
+@keyframes tc{0%{transform:translate(150px,170px);opacity:0}8%{transform:translate(150px,170px);opacity:1}18%{transform:translate(215px,130px)}19%{transform:translate(215px,130px);opacity:0}57%{transform:translate(150px,170px);opacity:0}58%{transform:translate(150px,170px);opacity:1}68%{transform:translate(215px,130px)}69%{transform:translate(215px,130px);opacity:0}100%{transform:translate(150px,170px);opacity:0}}
+@keyframes td{0%{transform:translate(280px,172px);opacity:0}20%{transform:translate(280px,172px);opacity:1}28%{transform:translate(280px,248px)}29%{transform:translate(280px,248px);opacity:0}30%{transform:translate(345px,270px);opacity:1}36%{transform:translate(398px,250px)}37%{transform:translate(398px,250px);opacity:0}70%{transform:translate(280px,172px);opacity:0}71%{transform:translate(280px,172px);opacity:1;fill:var(--red)}78%{transform:translate(280px,248px);fill:var(--red)}79%{transform:translate(280px,248px);opacity:0;fill:var(--red)}80%{transform:translate(345px,290px);opacity:1;fill:var(--red)}86%{transform:translate(398px,330px);fill:var(--red)}87%{transform:translate(398px,330px);opacity:0}100%{transform:translate(280px,172px);opacity:0}}
+@keyframes bar{0%{transform:scaleX(.45)}20%,48%{transform:scaleX(.75)}50%{transform:scaleX(.75)}70%,100%{transform:scaleX(1)}}
+@keyframes h1{0%,36%{opacity:0}38%,47%{opacity:1}50%,100%{opacity:0}}
+@keyframes h3{0%,86%{opacity:0}88%,97%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fb"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fg"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fr"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fa"/></marker>
+</defs>
+<rect class="bg" x=".5" y=".5" width="639" height="407" rx="10"/>
+<text class="m w" x="85" y="38" style="letter-spacing:.04em">MODEL CALLS</text>
+<path class="l" marker-end="url(#a)" d="M150 70L213 108"/><path class="l" marker-end="url(#a)" d="M150 120H213"/><path class="l" marker-end="url(#a)" d="M150 170L213 132"/>
+<path class="l" marker-end="url(#a)" d="M345 120H408"/>
+<path class="l" marker-end="url(#a)" d="M280 172V246"/>
+<path class="l sg" marker-end="url(#ag)" d="M345 268L398 250"/><path class="l sr" marker-end="url(#ar)" d="M345 280H398"/><path class="l sr" marker-end="url(#ar)" d="M345 292L398 328"/>
+<circle class="tok ta" r="7"/><circle class="tok tb" r="7"/><circle class="tok tc" r="7"/><circle class="tok td" r="7"/>
+<rect class="b" x="20" y="50" width="130" height="40" rx="8"/><text class="s w" x="85" y="75" style="fill:var(--fg)">agent</text>
+<rect class="b" x="20" y="100" width="130" height="40" rx="8"/><text class="s w" x="85" y="125" style="fill:var(--fg)">router</text>
+<rect class="b" x="20" y="150" width="130" height="40" rx="8"/><text class="s w" x="85" y="175" style="fill:var(--fg)">review</text>
+<rect class="cb" x="215" y="70" width="130" height="100" rx="8"/><text class="u" x="280" y="114">one ledger</text><text class="m" x="280" y="138" style="fill:var(--fg)">every call priced</text>
+<rect class="b" x="410" y="40" width="210" height="160" rx="8"/><text class="u st" x="426" y="68">usage</text>
+<text class="m st" x="426" y="102">by plugin</text><rect class="bar fb" x="506" y="90" width="98" height="14" rx="4"/>
+<text class="m st" x="426" y="136">by model</text><rect class="bar fb" x="506" y="124" width="70" height="14" rx="4"/>
+<text class="m st" x="426" y="170">by day</text><rect class="bar fb" x="506" y="158" width="86" height="14" rx="4"/>
+<rect class="ca" x="215" y="248" width="130" height="64" rx="8"/><text class="u" x="280" y="286">budget check</text>
+<rect class="cg" x="400" y="232" width="220" height="34" rx="17"/><rect class="hl sg h1" x="400" y="232" width="220" height="34" rx="17"/><text class="s w" x="510" y="254" style="fill:var(--fg)">under the cap: go</text>
+<rect class="cr" x="400" y="274" width="220" height="34" rx="17"/><text class="s w" x="510" y="296" style="fill:var(--fg)">over the cap: stop</text>
+<rect class="cr" x="400" y="316" width="220" height="34" rx="17"/><rect class="hl sr h3" x="400" y="316" width="220" height="34" rx="17"/><text class="s w" x="510" y="338" style="fill:var(--fg)">stale or missing data: stop</text>
+<text class="s w st" x="24" y="272" style="fill:var(--fg)">Missing data is</text><text class="s w st" x="24" y="294" style="fill:var(--fg)">never headroom.</text>
+<text class="s" x="320" y="386">A call over the cap is refused. Nothing automated can raise a budget.</text>
+</svg>

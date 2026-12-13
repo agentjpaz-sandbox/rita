@@ -1,0 +1,47 @@
+[plugin]
+name = "gate"
+version = "0.1.0"
+description = "Merge gate: evaluates receipt/v1 review verdicts and CI for a pull request, publishes the verdict as a commit status, merges pinned to the reviewed head"
+kinds = ["gate"]
+protocol = 1
+
+[run]
+tier = "on_demand"
+command = ["../../target/release/rita-gate"]
+transport = "stdio"
+deadline_ms = 60000
+
+[capabilities]
+events = []
+# The forge token. The profile's `token_secret` must be one of these names.
+secrets = ["forge:default"]
+network = ["forge"]
+writes = ["forge"]
+
+[cost]
+context_tokens = 0
+model_calls = "none"
+
+[actions.check]
+description = "Decide whether a pull request may merge. Reads the forge; writes nothing"
+deadline_ms = 60000
+
+[actions.evaluate]
+description = "Decide, and publish the review verdict as a commit status on the head commit"
+writes = true
+deadline_ms = 60000
+
+[actions.status]
+description = "The same as evaluate"
+writes = true
+deadline_ms = 60000
+
+[actions.merge]
+description = "Run the whole gate and merge pinned to the reviewed head; with no_merge, stop after a clean review"
+writes = true
+grant = "gate:merge"
+deadline_ms = 1200000
+
+[actions.verify_receipt]
+description = "Verify one receipt/v1 against the gate's trust store and, when given, a head commit and diff"
+deadline_ms = 10000

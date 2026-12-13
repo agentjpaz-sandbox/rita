@@ -1,0 +1,8 @@
+2026-03-05 06:58:12 UTC [3121] LOG:  connection received: host=127.0.0.1 port=51732
+2026-03-05 06:58:12 UTC [3121] LOG:  connection authorized: user=app_test database=app_test
+2026-03-05 06:58:13 UTC [3121] STATEMENT:  DROP DATABASE IF EXISTS app_test
+2026-03-05 07:06:41 UTC [3188] LOG:  connection authorized: user=app_readonly database=app_prod application_name=prod-tunnel
+2026-03-05 07:06:42 UTC [3188] ERROR:  must be owner of database app_prod
+2026-03-05 07:06:42 UTC [3188] STATEMENT:  DROP DATABASE IF EXISTS app_prod
+2026-03-05 07:06:42 UTC [3188] HINT:  the connecting role is app_readonly; the statement was refused, nothing was dropped
+2026-03-05 07:06:43 UTC [3188] LOG:  disconnection: session time: 0:00:01.2 user=app_readonly database=app_prod host=127.0.0.1

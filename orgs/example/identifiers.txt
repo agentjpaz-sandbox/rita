@@ -1,0 +1,3 @@
+# One identifier per line. None of these may appear in shared code (crates, proto, sdk, plugins,
+# profiles, tests, tools, docs). Case-insensitive, matched as whole words.
+examplecorp

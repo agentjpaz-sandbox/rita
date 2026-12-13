@@ -1,0 +1,55 @@
+{
+  "body": {
+    "diff_sha256": "218b9909cd18673e8c4d4f141d09d89c41c5d12f2cebf8607b9fbd535a25e976",
+    "findings": {
+      "counts": {
+        "advisory": 0,
+        "blocking": 1,
+        "duplicates": 0,
+        "invalid": 0,
+        "rejected": 0,
+        "unverified": 0
+      },
+      "items": [
+        {
+          "file": "src/pay.py",
+          "hash": "3f524cdc07a11d7c6220bdb049fe8dd41b27483c96cc59b581e022d547290d69",
+          "id": "f1",
+          "line": 41,
+          "outcome": "confirmed",
+          "severity": "important"
+        }
+      ]
+    },
+    "inputs": {},
+    "issued_at": "2027-01-15T08:00:01Z",
+    "key_id": "ed25519:fe812c12f3ab4ce6",
+    "kind": "review.verdict",
+    "lenses": [
+      "adversarial-reviewer",
+      "structural-reviewer"
+    ],
+    "parent": null,
+    "reviewer": {
+      "engine": "child",
+      "isolated": true,
+      "models": {}
+    },
+    "schema": "receipt/v1",
+    "subject": {
+      "base_sha": "",
+      "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "pr": 1,
+      "repo": "acme/app"
+    },
+    "tier": "full",
+    "verdict": "blocking"
+  },
+  "digest": "ca9161080579317872454c126a519f3091e9e7e0047a1bb3a2ce1439cddef577",
+  "signature": {
+    "alg": "ed25519",
+    "key_id": "ed25519:fe812c12f3ab4ce6",
+    "public_key": "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw=",
+    "value": "onyYlwEkKeRRU84EcqUfdM+HVKMR6hqXIESUVMGGrb72SapD9lJzYqabDEpCeODnkYhvDTbKvFyCjcrc3SbrCQ=="
+  }
+}

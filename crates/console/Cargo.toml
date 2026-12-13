@@ -1,0 +1,19 @@
+[package]
+name = "rita-console"
+description = "The rita console: activity, grants, rules, usage, dials and plugins on loopback or this node's tailnet address"
+build = "build.rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "rita_console"
+path = "src/lib.rs"
+
+[[bin]]
+name = "rita-console"
+path = "src/bin/rita-console.rs"
+
+[dependencies]
+serde_json.workspace = true

@@ -1,0 +1,3 @@
+{"name": "seeded red: a caller cannot choose where a new definition is written",
+ "invoke": "new", "args": {"id": "x-sre", "agents_dir": "/tmp/elsewhere"},
+ "expect": {"ok": false, "error_contains": "new does not take 'agents_dir'"}}

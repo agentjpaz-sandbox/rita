@@ -1,0 +1,22 @@
+# The one price table. Rows are model aliases, not vendor model names: a profile binds each alias
+# to a real model in `[aliases]`, and the operator's own `prices.toml` (config directory) can
+# replace a row with what they actually pay. USD per million tokens.
+# A model with no row has no price: its call is recorded with a null cost (never zero) and the
+# day's budget is unknown until the row is added and the daemon restarted. Missing data is never
+# headroom.
+
+[models.local]
+input_per_mtok = 0.0
+output_per_mtok = 0.0
+
+[models.fast]
+input_per_mtok = 1.0
+output_per_mtok = 5.0
+
+[models.balanced]
+input_per_mtok = 3.0
+output_per_mtok = 15.0
+
+[models.deep]
+input_per_mtok = 15.0
+output_per_mtok = 75.0

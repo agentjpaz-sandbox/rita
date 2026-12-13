@@ -1,0 +1,4 @@
+{"name": "does not send without a token from the core", "invoke": "channel.send",
+ "args": {"id": "n-1", "kind": "alert", "title": "Disk is filling"},
+ "config": {"channel": "700000000000000001", "operators": ["x"]},
+ "expect": {"ok": false, "error_contains": "no_token"}}

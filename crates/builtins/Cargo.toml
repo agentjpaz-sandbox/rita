@@ -1,0 +1,15 @@
+[package]
+name = "rita-builtins"
+description = "Compiles every built-in plugin under plugins/ into one registry. Add a built-in by adding a directory."
+build = "build.rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Built-in plugins may use these crates and nothing else.
+[dependencies]
+rita-sdk.workspace = true
+serde_json.workspace = true
+regex.workspace = true
+sha2.workspace = true

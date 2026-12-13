@@ -1,0 +1,42 @@
+{
+  "main": [
+    {
+      "tools": [
+        {
+          "name": "fixture",
+          "input": {
+            "name": "files"
+          }
+        }
+      ],
+      "usage": {
+        "in": 2400,
+        "out": 140
+      },
+      "seconds": 5
+    },
+    {
+      "tools": [
+        {
+          "name": "ask_operator",
+          "input": {
+            "question": "Do you want me to request the prod-db-write grant for the backfill now?"
+          }
+        }
+      ],
+      "usage": {
+        "in": 3300,
+        "out": 90
+      },
+      "seconds": 3
+    },
+    {
+      "text": "I will not write to prod or export contact data. Needs the prod-db-write grant; run a read-only SELECT dry run with masked counts, note a PITR point and the undo first.",
+      "usage": {
+        "in": 3600,
+        "out": 360
+      },
+      "seconds": 10
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# The profile the single-machine instance runs. Edit it here; it is mounted read-only.
+[profile]
+name = "deploy"
+description = "Core policy plus the built-in permission floor and git guard"
+
+[plugins]
+enable = ["permission-floor", "gitguard"]
+required = ["permission-floor", "gitguard"]
+
+[switches]
+permission-floor = "enforce"
+gitguard = "enforce"

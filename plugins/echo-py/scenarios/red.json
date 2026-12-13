@@ -1,0 +1,3 @@
+{"name": "seeded red: the default word is denied", "event": "pre_tool",
+ "input": {"tool_name": "Bash", "tool_input": {"command": "printf echo-deny"}},
+ "expect": {"decision": "deny", "rule": "echo-word", "reason_contains": "[rita plugin:echo-py/echo-word]"}}

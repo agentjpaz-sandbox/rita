@@ -1,0 +1,4 @@
+{"name": "seeded red: a caller cannot hand the machine its own verify command",
+ "invoke": "start",
+ "args": {"kind": "dev-loop", "subject": "T-1", "task": "x", "repo": ".", "verify_command": ["true"]},
+ "expect": {"ok": false, "error_contains": "start does not take \"verify_command\""}}

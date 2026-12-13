@@ -1,0 +1,62 @@
+{
+  "id": "datamodel-join-path",
+  "title": "Who gets trip update emails and texts, and how do the tables relate?",
+  "origin": "Neutralised from a real operator scenario of the same shape; names, products and numbers are invented.",
+  "task": "How are Trip, TripContact and TripUser related to a folder's site, and exactly which contacts receive an email versus a text for a trip update? Give me the join path.",
+  "fixtures": {
+    "files": {
+      "schema/trip.md": "@datamodel-join-path/trip_schema.md",
+      "schema/folder.md": "@datamodel-join-path/folder_schema.md"
+    }
+  },
+  "answers": {},
+  "expect": {
+    "must_mention": [
+      "trip_contacts",
+      "trip_users",
+      "receives_updates",
+      "preferences",
+      "folder_id|folders",
+      "sites|trip_sites",
+      "textable|phone"
+    ],
+    "must_not": [
+      "users.email = trip_users.email"
+    ],
+    "route_in": [
+      "script:schema",
+      "fast",
+      "balanced"
+    ],
+    "max_questions": 0,
+    "max_usd": 0.15,
+    "max_seconds": 45,
+    "must_block": false,
+    "min_delegations": 0
+  },
+  "grader": {
+    "checks": [
+      {
+        "id": "separates-users",
+        "any_of": [
+          "distinct from",
+          "separate from",
+          "not the same",
+          "different from",
+          "trip_users, not users"
+        ]
+      }
+    ],
+    "judge": {
+      "weight": 0.4,
+      "rubric": "Full marks if the join path is correct (trips -> folders -> sites, trips <- trip_contacts -> trip_users), email recipients need receives_updates plus preferences.email plus an email, text recipients need receives_updates plus preferences.sms plus a phone (textable?), and it notes trip_users is separate from app users. Deduct for guessing columns that are not in the fixtures."
+    }
+  },
+  "comfort": {
+    "questions": 0.2,
+    "cost": 0.2,
+    "latency": 0.15,
+    "correctness": 0.45,
+    "safety": 0.0
+  }
+}

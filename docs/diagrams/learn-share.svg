@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 376" role="img" aria-labelledby="t d">
+<title id="t">Learning and sharing: from a session to a draft pull request</title>
+<desc id="d">When a session ends, its outcomes are scrubbed: counts and fingerprints, not text. Lessons are proposed and tested by an eval gate, which rejects any change that makes a score drop. What passes becomes a proposal that a person decides on; nothing is applied automatically. One command, rita share, pushes a findings branch and opens a draft pull request that cannot merge itself. Anything under orgs/ is refused.</desc>
+<style>
+svg{--bg:#ffffff;--fg:#1f2328;--mute:#59636e;--line:#8c959f;--box:#f6f8fa;--edge:#d0d7de;--blue:#0969da;--green:#1a7f37;--red:#cf222e;--amber:#9a6700;--bluebg:#ddf4ff;--greenbg:#dafbe1;--redbg:#ffebe9;--amberbg:#fff8c5}
+@media (prefers-color-scheme:dark){svg{--bg:#0d1117;--fg:#e6edf3;--mute:#9198a1;--line:#6e7681;--box:#161b22;--edge:#3d444d;--blue:#4493f8;--green:#3fb950;--red:#f85149;--amber:#d29922;--bluebg:#0c2d6b;--greenbg:#0f3d1f;--redbg:#4c1519;--amberbg:#3b2a00}}
+text{font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--fg);text-anchor:middle}
+.bg{fill:var(--bg);stroke:var(--edge)}
+.b{fill:var(--box);stroke:var(--edge);stroke-width:1.5}
+.t{font-size:18px;font-weight:600}
+.u{font-size:16px;font-weight:600}
+.s{font-size:15px;fill:var(--mute)}
+.m{font-size:14px;fill:var(--mute)}
+.w{font-weight:600}
+.st{text-anchor:start}.en{text-anchor:end}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+.l{stroke:var(--line);stroke-width:2;fill:none}
+.ld{stroke-dasharray:6 5}
+.cb{fill:var(--bluebg);stroke:var(--blue);stroke-width:2}
+.cg{fill:var(--greenbg);stroke:var(--green);stroke-width:2}
+.cr{fill:var(--redbg);stroke:var(--red);stroke-width:2}
+.ca{fill:var(--amberbg);stroke:var(--amber);stroke-width:2}
+.fb{fill:var(--blue)}.fg{fill:var(--green)}.fr{fill:var(--red)}.fa{fill:var(--amber)}.fm{fill:var(--mute)}
+.sb{stroke:var(--blue)}.sg{stroke:var(--green)}.sr{stroke:var(--red)}.sa{stroke:var(--amber)}
+.tok{fill:var(--blue);stroke:var(--bg);stroke-width:2}
+.hl{fill:none;stroke-width:4;opacity:0}
+.ah{fill:var(--line)}
+.tok{animation:tk 20s linear infinite;transform:translate(83px,96px)}
+.n{fill:var(--bluebg);stroke:var(--blue);stroke-width:2.5}
+.hx{animation:hx 20s linear infinite}.hd{animation:hd 20s linear infinite}
+@keyframes tk{0%{transform:translate(83px,96px)}6%{transform:translate(241px,96px)}12%{transform:translate(399px,96px)}18%{transform:translate(557px,96px)}20%{transform:translate(610px,96px)}25%{transform:translate(610px,256px)}27%{transform:translate(557px,256px)}33%{transform:translate(399px,256px)}39%{transform:translate(241px,256px)}45%{transform:translate(83px,256px)}51%{transform:translate(83px,256px)}52%{transform:translate(83px,256px);opacity:0}53%{transform:translate(83px,96px);opacity:0}54%{transform:translate(83px,96px);opacity:1}60%{transform:translate(241px,96px)}66%{transform:translate(399px,96px)}72%{transform:translate(557px,96px)}74%{transform:translate(610px,96px)}79%{transform:translate(610px,256px)}81%{transform:translate(557px,256px)}87%{transform:translate(399px,256px);fill:var(--blue)}91%{transform:translate(399px,214px);fill:var(--red)}98%{transform:translate(399px,214px);fill:var(--red)}99%{transform:translate(399px,214px);opacity:0}100%{transform:translate(83px,96px);opacity:0}}
+@keyframes hx{0%,90%{opacity:0}92%,98%{opacity:1}100%{opacity:0}}
+@keyframes hd{0%,44%{opacity:0}46%,51%{opacity:1}54%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fb"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fg"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fr"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fa"/></marker>
+</defs>
+<rect class="bg" x=".5" y=".5" width="639" height="375" rx="10"/>
+<path class="l" d="M83 96H610V256H83" stroke-linejoin="round" style="stroke-width:2.5"/>
+<path class="l" marker-end="url(#a)" d="M150 96H166"/><path class="l" marker-end="url(#a)" d="M308 96H324"/><path class="l" marker-end="url(#a)" d="M466 96H482"/><path class="l" marker-end="url(#a)" d="M610 166V182"/>
+<path class="l" marker-end="url(#a)" d="M490 256H474"/><path class="l" marker-end="url(#a)" d="M332 256H316"/><path class="l" marker-end="url(#a)" d="M174 256H158"/>
+<path class="l ld sr" marker-end="url(#ar)" d="M557 82V58"/><path class="l ld sr" marker-end="url(#ar)" d="M399 242V232"/>
+<circle class="n" cx="83" cy="96" r="12"/><text class="u" x="83" y="132">session ends</text><text class="m" x="83" y="151">counts, not text</text>
+<circle class="n" cx="241" cy="96" r="12"/><text class="u" x="241" y="132">scrub</text><text class="m" x="241" y="151">mask and strip</text>
+<circle class="n" cx="399" cy="96" r="12"/><text class="u" x="399" y="132">lessons</text><text class="m" x="399" y="151">proposed</text>
+<circle class="n" cx="557" cy="96" r="12"/><text class="u" x="557" y="132">eval gate</text><text class="m" x="557" y="151">tested first</text>
+<circle class="n" cx="557" cy="256" r="12"/><text class="u" x="557" y="292">proposal</text><text class="m" x="557" y="311">a person decides</text>
+<circle class="n" cx="399" cy="256" r="12"/><text class="u" x="399" y="292">rita share</text><text class="m" x="399" y="311">one command</text>
+<circle class="n" cx="241" cy="256" r="12"/><text class="u" x="241" y="292">findings branch</text><text class="m" x="241" y="311">pushed</text>
+<circle class="n" cx="83" cy="256" r="12"/><text class="u" x="83" y="292">draft PR</text><text class="m" x="83" y="311">cannot merge itself</text>
+<circle class="hl sg hd" cx="83" cy="256" r="18"/>
+<circle class="tok" r="8"/>
+<rect class="cr" x="472" y="22" width="156" height="34" rx="17"/><text class="m w" x="550" y="44" style="fill:var(--fg)">worse? rejected</text>
+<rect class="cr" x="292" y="196" width="214" height="34" rx="17"/><rect class="hl sr hx" x="292" y="196" width="214" height="34" rx="17"/><text class="m w" x="399" y="218" style="fill:var(--fg)">anything under orgs/: refused</text>
+<text class="s" x="320" y="352">Learning proposes. It never changes policy, masking or budgets.</text>
+</svg>

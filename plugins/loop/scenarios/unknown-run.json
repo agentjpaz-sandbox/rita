@@ -1,0 +1,3 @@
+{"name": "status of a run that does not exist is an error with a code, not a crash",
+ "invoke": "status", "args": {"run": "dev-loop-NOPE-1"},
+ "expect": {"ok": false, "error_contains": "no run named dev-loop-NOPE-1"}}

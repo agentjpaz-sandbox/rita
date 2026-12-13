@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" role="img" aria-labelledby="t d">
+<title id="t">rita overview: ways in, the core, and plugins</title>
+<desc id="d">Four ways in (Claude Code, the rita CLI, the console, headless agents) all reach one core. The core holds policy, grants, audit, meter and secrets, and calls plugins such as guards, routers, review and gate, infra and channels. A request travels from Claude Code into the core, is checked by policy and a guard plugin, is recorded, and returns allowed.</desc>
+<style>
+svg{--bg:#ffffff;--fg:#1f2328;--mute:#59636e;--line:#8c959f;--box:#f6f8fa;--edge:#d0d7de;--blue:#0969da;--green:#1a7f37;--red:#cf222e;--amber:#9a6700;--bluebg:#ddf4ff;--greenbg:#dafbe1;--redbg:#ffebe9;--amberbg:#fff8c5}
+@media (prefers-color-scheme:dark){svg{--bg:#0d1117;--fg:#e6edf3;--mute:#9198a1;--line:#6e7681;--box:#161b22;--edge:#3d444d;--blue:#4493f8;--green:#3fb950;--red:#f85149;--amber:#d29922;--bluebg:#0c2d6b;--greenbg:#0f3d1f;--redbg:#4c1519;--amberbg:#3b2a00}}
+text{font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--fg);text-anchor:middle}
+.bg{fill:var(--bg);stroke:var(--edge)}
+.t{font-size:18px;font-weight:600}
+.h{font-size:15px;font-weight:600;fill:var(--mute);letter-spacing:.04em}
+.s{font-size:15px;fill:var(--mute)}
+.i{font-size:16px}
+.b{fill:var(--box);stroke:var(--edge);stroke-width:1.5}
+.core{fill:var(--bluebg);stroke:var(--blue);stroke-width:2}
+.p{fill:var(--bg);stroke:var(--edge);stroke-width:1.5}
+.l{stroke:var(--line);stroke-width:2;fill:none}
+.ah{fill:var(--line)}
+.hl{fill:none;stroke:var(--blue);stroke-width:3;opacity:0}
+.tok{fill:var(--blue);stroke:var(--bg);stroke-width:2;transform:translate(212px,89px);animation:tok 9s linear infinite}
+.h1{animation:h1 9s linear infinite}
+.h2{animation:h2 9s linear infinite}
+.h3{animation:h3 9s linear infinite}
+@keyframes tok{0%{transform:translate(190px,89px);opacity:1}10%{transform:translate(235px,89px);opacity:1}11%{transform:translate(235px,89px);opacity:0}21%{transform:translate(405px,89px);opacity:0}22%{transform:translate(405px,89px);opacity:1}32%{transform:translate(450px,89px);opacity:1}40%{transform:translate(450px,89px);opacity:1}50%{transform:translate(405px,89px);opacity:1}51%{transform:translate(405px,89px);opacity:0}66%{transform:translate(235px,89px);opacity:0}67%{transform:translate(235px,89px);opacity:1}77%,100%{transform:translate(190px,89px);opacity:1}}
+@keyframes h1{0%,10%{opacity:0}12%,20%{opacity:1}23%,100%{opacity:0}}
+@keyframes h2{0%,31%{opacity:0}33%,40%{opacity:1}43%,100%{opacity:0}}
+@keyframes h3{0%,50%{opacity:0}52%,65%{opacity:1}68%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker></defs>
+<rect class="bg" x=".5" y=".5" width="639" height="379" rx="10"/>
+<text class="h" x="105" y="44">WAYS IN</text>
+<text class="h" x="320" y="44">CORE</text>
+<text class="h" x="535" y="44">PLUGINS</text>
+
+<rect class="b" x="20" y="64" width="170" height="50" rx="8"/><text class="t" x="105" y="95">Claude Code</text>
+<rect class="b" x="20" y="132" width="170" height="50" rx="8"/><text class="t" x="105" y="163">rita CLI</text>
+<rect class="b" x="20" y="200" width="170" height="50" rx="8"/><text class="t" x="105" y="231">Console</text>
+<rect class="b" x="20" y="268" width="170" height="50" rx="8"/><text class="t" x="105" y="299">Headless agents</text>
+
+<path class="l" marker-start="url(#a)" marker-end="url(#a)" d="M192 89H233"/>
+<path class="l" marker-start="url(#a)" marker-end="url(#a)" d="M192 157H233"/>
+<path class="l" marker-start="url(#a)" marker-end="url(#a)" d="M192 225H233"/>
+<path class="l" marker-start="url(#a)" marker-end="url(#a)" d="M192 293H233"/>
+
+<rect class="core" x="235" y="64" width="170" height="254" rx="10"/>
+<text class="t" x="320" y="97">rita core</text>
+<rect class="p" x="255" y="112" width="130" height="30" rx="6"/><text class="i" x="320" y="133">policy</text>
+<rect class="p" x="255" y="152" width="130" height="30" rx="6"/><text class="i" x="320" y="173">grants</text>
+<rect class="p" x="255" y="192" width="130" height="30" rx="6"/><text class="i" x="320" y="213">audit</text>
+<rect class="p" x="255" y="232" width="130" height="30" rx="6"/><text class="i" x="320" y="253">meter</text>
+<rect class="p" x="255" y="272" width="130" height="30" rx="6"/><text class="i" x="320" y="293">secrets</text>
+<rect class="hl h1" x="255" y="112" width="130" height="30" rx="6"/>
+<rect class="hl h3" x="255" y="192" width="130" height="30" rx="6"/>
+<rect class="hl h3" x="255" y="232" width="130" height="30" rx="6"/>
+
+<path class="l" marker-start="url(#a)" marker-end="url(#a)" d="M407 89H448"/>
+<path class="l" marker-start="url(#a)" marker-end="url(#a)" d="M407 157H448"/>
+<path class="l" marker-start="url(#a)" marker-end="url(#a)" d="M407 225H448"/>
+<path class="l" marker-start="url(#a)" marker-end="url(#a)" d="M407 293H448"/>
+
+<rect class="b" x="450" y="64" width="170" height="50" rx="8"/><text class="t" x="535" y="95">guards</text>
+<rect class="b" x="450" y="132" width="170" height="50" rx="8"/><text class="t" x="535" y="163">routers</text>
+<rect class="b" x="450" y="200" width="170" height="50" rx="8"/><text class="t" x="535" y="231">review, gate</text>
+<rect class="b" x="450" y="268" width="170" height="50" rx="8"/><text class="t" x="535" y="299">infra, channels</text>
+<rect class="hl h2" x="450" y="64" width="170" height="50" rx="8"/>
+
+<circle class="tok" r="8"/>
+<text class="s" x="320" y="353">Every prompt and tool call is checked, then recorded.</text>
+</svg>

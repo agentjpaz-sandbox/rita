@@ -1,0 +1,60 @@
+{
+  "v": 1,
+  "kind": "signals",
+  "source": "synthetic",
+  "window": {
+    "from": "2026-01-05T10:00:00Z",
+    "to": "2026-01-05T10:15:00Z"
+  },
+  "items": [
+    {
+      "id": "sig-1",
+      "kind": "deploy",
+      "service": "checkout",
+      "target": "main",
+      "severity": "info",
+      "summary": "deploy 41 finished",
+      "at": "2026-01-05T10:02:00Z"
+    },
+    {
+      "id": "sig-2",
+      "kind": "metric",
+      "service": "checkout",
+      "target": "main",
+      "severity": "critical",
+      "summary": "5xx rate above threshold",
+      "value": 7.5,
+      "threshold": 1.0,
+      "at": "2026-01-05T10:06:00Z"
+    },
+    {
+      "id": "sig-3",
+      "kind": "error",
+      "service": "checkout",
+      "target": "main",
+      "severity": "warning",
+      "summary": "TimeoutError in payment client",
+      "at": "2026-01-05T10:07:00Z"
+    },
+    {
+      "id": "sig-4",
+      "kind": "log",
+      "service": "search",
+      "target": "main",
+      "severity": "info",
+      "summary": "index rebuilt",
+      "at": "2026-01-05T10:08:00Z"
+    },
+    {
+      "id": "sig-5",
+      "kind": "metric",
+      "service": "checkout",
+      "target": "dev",
+      "severity": "warning",
+      "summary": "memory above threshold",
+      "value": 91,
+      "threshold": 85,
+      "at": "2026-01-05T10:09:00Z"
+    }
+  ]
+}

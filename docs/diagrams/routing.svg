@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-labelledby="t d">
+<title id="t">Routing: a prompt, two routers and a decision record</title>
+<desc id="d">A prompt goes to the router plugins. The scout router, set to enforce, returns a decision record with a route, a reason and a confidence, and its hint is applied. The headroom router runs in shadow alongside: its answer is recorded and compared but not applied. Each router has one switch with three settings: off, shadow, enforce. A routing hint fails open: if a router fails or is slow, work continues.</desc>
+<style>
+svg{--bg:#ffffff;--fg:#1f2328;--mute:#59636e;--line:#8c959f;--box:#f6f8fa;--edge:#d0d7de;--blue:#0969da;--green:#1a7f37;--red:#cf222e;--amber:#9a6700;--bluebg:#ddf4ff;--greenbg:#dafbe1;--redbg:#ffebe9;--amberbg:#fff8c5}
+@media (prefers-color-scheme:dark){svg{--bg:#0d1117;--fg:#e6edf3;--mute:#9198a1;--line:#6e7681;--box:#161b22;--edge:#3d444d;--blue:#4493f8;--green:#3fb950;--red:#f85149;--amber:#d29922;--bluebg:#0c2d6b;--greenbg:#0f3d1f;--redbg:#4c1519;--amberbg:#3b2a00}}
+text{font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--fg);text-anchor:middle}
+.bg{fill:var(--bg);stroke:var(--edge)}
+.b{fill:var(--box);stroke:var(--edge);stroke-width:1.5}
+.t{font-size:18px;font-weight:600}
+.u{font-size:16px;font-weight:600}
+.s{font-size:15px;fill:var(--mute)}
+.m{font-size:14px;fill:var(--mute)}
+.w{font-weight:600}
+.st{text-anchor:start}.en{text-anchor:end}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+.l{stroke:var(--line);stroke-width:2;fill:none}
+.ld{stroke-dasharray:6 5}
+.cb{fill:var(--bluebg);stroke:var(--blue);stroke-width:2}
+.cg{fill:var(--greenbg);stroke:var(--green);stroke-width:2}
+.cr{fill:var(--redbg);stroke:var(--red);stroke-width:2}
+.ca{fill:var(--amberbg);stroke:var(--amber);stroke-width:2}
+.fb{fill:var(--blue)}.fg{fill:var(--green)}.fr{fill:var(--red)}.fa{fill:var(--amber)}.fm{fill:var(--mute)}
+.sb{stroke:var(--blue)}.sg{stroke:var(--green)}.sr{stroke:var(--red)}.sa{stroke:var(--amber)}
+.tok{fill:var(--blue);stroke:var(--bg);stroke-width:2}
+.hl{fill:none;stroke-width:4;opacity:0}
+.ah{fill:var(--line)}
+.t1{animation:t1 9s linear infinite;transform:translate(160px,88px)}
+.t2{animation:t2 9s linear infinite;transform:translate(160px,228px);fill:var(--mute)}
+.h1{animation:h1 9s linear infinite}.h2{animation:h2 9s linear infinite}
+.sw{animation:sw 9s linear infinite}
+@keyframes t1{0%{transform:translate(130px,158px)}8%{transform:translate(160px,158px)}18%{transform:translate(160px,88px)}24%{transform:translate(190px,88px)}34%{transform:translate(380px,88px)}44%{transform:translate(430px,88px)}45%{transform:translate(430px,88px);opacity:1}46%{transform:translate(430px,88px);opacity:0}99%{transform:translate(130px,158px);opacity:0}100%{transform:translate(130px,158px);opacity:1}}
+@keyframes t2{0%{transform:translate(130px,158px)}8%{transform:translate(160px,158px)}18%{transform:translate(160px,228px)}24%{transform:translate(190px,228px)}40%{transform:translate(380px,228px)}50%{transform:translate(430px,228px)}51%{transform:translate(430px,228px);opacity:1}52%{transform:translate(430px,228px);opacity:0}99%{transform:translate(130px,158px);opacity:0}100%{transform:translate(130px,158px);opacity:1}}
+@keyframes h1{0%,44%{opacity:0}47%,75%{opacity:1}80%,100%{opacity:0}}
+@keyframes h2{0%,50%{opacity:0}53%,75%{opacity:1}80%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fb"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fg"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fr"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fa"/></marker>
+</defs>
+<rect class="bg" x=".5" y=".5" width="639" height="419" rx="10"/>
+<path class="l" marker-end="url(#a)" d="M130 158H160V88H188"/><path class="l" marker-end="url(#a)" d="M160 158V228H188"/>
+<path class="l sb" marker-end="url(#ab)" d="M382 88H428"/><path class="l ld" marker-end="url(#a)" d="M382 228H428"/>
+<circle class="tok t2" r="8"/><circle class="tok t1" r="8"/>
+<rect class="b" x="20" y="130" width="110" height="56" rx="8"/><text class="u" x="75" y="164">prompt</text>
+<rect class="cb" x="190" y="60" width="190" height="56" rx="8"/><text class="u st" x="206" y="94">scout</text>
+<rect class="cg" x="290" y="74" width="78" height="28" rx="14"/><text class="m w" x="329" y="93" style="fill:var(--fg)">enforce</text>
+<rect class="b" x="190" y="200" width="190" height="56" rx="8"/><text class="u st" x="206" y="234">headroom</text>
+<rect class="ca" x="294" y="214" width="74" height="28" rx="14"/><text class="m w" x="331" y="233" style="fill:var(--fg)">shadow</text>
+<rect class="b" x="430" y="34" width="190" height="108" rx="8"/><rect class="hl sb h1" x="430" y="34" width="190" height="108" rx="8"/>
+<text class="m w st" x="446" y="58" style="fill:var(--fg)">decision record</text>
+<text class="mono st" x="446" y="82">route: fast</text><text class="mono st" x="446" y="102">reason: rule</text><text class="mono st" x="446" y="122">confidence: 0.75</text>
+<rect class="b" x="430" y="200" width="190" height="56" rx="8" style="stroke-dasharray:6 5"/><rect class="hl sa h2" x="430" y="200" width="190" height="56" rx="8"/>
+<text class="m w" x="525" y="224" style="fill:var(--fg)">recorded only,</text><text class="m w" x="525" y="243" style="fill:var(--fg)">not applied</text>
+<text class="m" x="285" y="138">picks the model</text><text class="m" x="285" y="278">runs alongside, compared</text>
+<path class="l" d="M20 300H620" style="stroke:var(--edge);stroke-width:1.5"/>
+<rect class="b" x="50" y="316" width="120" height="30" rx="15"/><text class="m w" x="110" y="336" style="fill:var(--fg)">off</text><text class="m" x="110" y="366">not called</text>
+<rect class="ca" x="260" y="316" width="120" height="30" rx="15"/><text class="m w" x="320" y="336" style="fill:var(--fg)">shadow</text><text class="m" x="320" y="366">called, recorded only</text>
+<rect class="cg" x="470" y="316" width="120" height="30" rx="15"/><text class="m w" x="530" y="336" style="fill:var(--fg)">enforce</text><text class="m" x="530" y="366">its hint is applied</text>
+<text class="s" x="320" y="398">A hint only: if a router fails or is slow, work continues.</text>
+</svg>

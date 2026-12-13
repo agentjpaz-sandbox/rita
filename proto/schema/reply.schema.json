@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rita/proto/v1/reply.schema.json",
+  "title": "Reply (plugin to core)",
+  "description": "All fields but id absent means no opinion.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "decision": {
+      "const": "deny",
+      "description": "The only decision a plugin can return. A plugin can add a denial, never lift one."
+    },
+    "reason": {
+      "type": "string"
+    },
+    "rule": {
+      "type": "string",
+      "description": "The id of the rule that fired, for the audit record."
+    },
+    "grant": {
+      "type": "string",
+      "description": "A grant the operator may issue to lift this deny; the core then asks instead of denying."
+    },
+    "fix": {
+      "type": "string",
+      "description": "What to do instead. Appended to the deny message."
+    },
+    "context": {
+      "type": "string",
+      "description": "Text to add to the agent's context."
+    },
+    "route": {
+      "$ref": "decision.v1.schema.json"
+    },
+    "result": {
+      "description": "The structured result of an invoke."
+    },
+    "error": {
+      "type": "object",
+      "required": [
+        "code"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

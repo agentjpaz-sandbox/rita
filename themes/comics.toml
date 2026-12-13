@@ -1,0 +1,51 @@
+# themes/comics.toml: the comics starter theme. A suggestion to edit.
+# Display only: a theme changes the labels a person reads and the aliases they may type.
+# Terms left out (core, dial, channel, org) show their canonical names.
+# Genre words, in place of any franchise's characters or titles.
+
+[theme]
+name = "comics"
+title = "Comics"
+
+[terms.instance]
+word = "hq"
+label = "HQ"
+
+[terms.policy]
+word = "guardian"
+
+[terms.router]
+word = "dispatcher"
+
+[terms.console]
+word = "headquarters"
+
+[terms.grant]
+word = "badge"
+
+[terms.profile]
+word = "suit"
+
+[terms.plugin]
+word = "gadget"
+
+[terms.agent]
+word = "sidekick"
+
+[terms.watch]
+word = "night-watch"
+label = "Night watch"
+
+[terms.loop]
+word = "story-arc"
+label = "Story arc"
+
+[terms.target]
+word = "city"
+
+[terms.audit]
+word = "back-issues"
+label = "Back issues"
+
+[terms.findings]
+word = "casebook"

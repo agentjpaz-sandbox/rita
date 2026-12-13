@@ -1,0 +1,49 @@
+{
+  "args": {
+    "pr": 1,
+    "repo": "acme/app"
+  },
+  "config": {
+    "fake_seed": "scenarios/fixtures/forge.json",
+    "kind": "fake",
+    "receipts_dir": "scenarios/fixtures/clean",
+    "trusted_keys": [
+      "6kpsY+KcUgq+9VB7Ey7F+ZVHdq6+vnuSQh7qaRRG0iw="
+    ]
+  },
+  "expect": {
+    "ok": true,
+    "result": {
+      "decision": "allow",
+      "evidence": {
+        "ci": "NoCi",
+        "diff_sha256": "218b9909cd18673e8c4d4f141d09d89c41c5d12f2cebf8607b9fbd535a25e976",
+        "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "merge_sha": null,
+        "merged": false,
+        "pr": 1,
+        "receipt": "63513c3534238e65869a4949977da37c225fe3e9772f9e863836a2fb93645ef1",
+        "rejected_receipts": [],
+        "status_published": "success: no blocking findings (1 advisory)",
+        "verdict": "clean"
+      },
+      "exit": 0,
+      "reasons": [
+        "pull request 1 may merge at aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "shadow": false,
+      "step": "final-review-evidence",
+      "steps": [
+        "arguments",
+        "resolve-pr",
+        "empty-diff",
+        "review",
+        "ci",
+        "head-stability",
+        "final-review-evidence"
+      ]
+    }
+  },
+  "invoke": "evaluate",
+  "name": "a clean receipt for the head allows and the verdict is published"
+}

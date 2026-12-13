@@ -1,0 +1,35 @@
+# Self-reviewer: runs the review plugin on the session's own diff before the diff is offered.
+# It runs in a fresh context, reads only, and can neither approve nor merge.
+#
+# Beyond v1: this is a valid, tested definition, but the first agents to be built are `on-call`
+# and `improvement-advisor`. It depends on the review plugin, which it does not ship.
+
+[agent]
+id = "self-reviewer"
+purpose = "Review a change in a fresh context before it is offered; produce findings, a receipt and a commit status"
+model = "alias:judgment"
+profile = "default"
+
+[triggers]
+events = ["pr.ready_requested", "loop.stage.review"]
+
+[skills]
+use = ["review:run", "forge:read"]
+
+[plugins]
+use = ["review", "forge"]
+
+[policy]
+scope = "read-only"
+isolation = "fresh-context"                   # no author transcript, no checkout settings
+deny = ["forge:merge", "forge:approve", "forge:ready", "forge:push"]
+
+[budget]
+usd_per_run = 10
+max_turns = 12
+
+[report]
+channel = "forge:pull-request"
+receipt = "review.verdict"
+status_context = "rita/review"
+ledger = "findings/self-reviewer/"

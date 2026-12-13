@@ -1,0 +1,6 @@
+{
+  "name": "rita",
+  "version": "0.1.0",
+  "description": "rita control plane for Claude Code: every prompt and tool call passes rita's policy, grants and audit through the `rita hook` thin client",
+  "license": "MIT"
+}

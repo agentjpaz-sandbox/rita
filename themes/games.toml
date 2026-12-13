@@ -1,0 +1,49 @@
+# themes/games.toml: the video games starter theme. A suggestion to edit.
+# Display only: a theme changes the labels a person reads and the aliases they may type.
+# Terms left out (core, dial, channel, org) show their canonical names.
+# Genre words, in place of any franchise's characters or titles.
+
+[theme]
+name = "games"
+title = "Video games"
+
+[terms.instance]
+word = "player-one"
+label = "Player one"
+
+[terms.policy]
+word = "referee"
+
+[terms.router]
+word = "matchmaker"
+
+[terms.console]
+word = "hub"
+
+[terms.grant]
+word = "key"
+
+[terms.profile]
+word = "loadout"
+
+[terms.plugin]
+word = "mod"
+
+[terms.agent]
+word = "party-member"
+label = "Party member"
+
+[terms.watch]
+word = "sentry"
+
+[terms.loop]
+word = "quest"
+
+[terms.target]
+word = "world"
+
+[terms.audit]
+word = "replay"
+
+[terms.findings]
+word = "codex"

@@ -1,0 +1,11 @@
+{
+  "name": "without a scorer nothing is proposed",
+  "invoke": "list",
+  "args": {},
+  "expect": {
+    "ok": true,
+    "result": {
+      "proposals": []
+    }
+  }
+}

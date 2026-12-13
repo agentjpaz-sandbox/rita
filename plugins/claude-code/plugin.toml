@@ -1,0 +1,13 @@
+[plugin]
+name = "claude-code"
+version = "0.1.0"
+description = "Adapter: translates Claude Code hook JSON into rita events and rita's answers back into hook output"
+kinds = ["adapter"]
+protocol = 1
+
+[run]
+tier = "builtin"
+
+[cost]
+context_tokens = 0
+model_calls = "none"

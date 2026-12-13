@@ -1,0 +1,101 @@
+{
+  "name": "10-api-store",
+  "description": "Two api calls in one request; call ids count up from a1 within the request.",
+  "exchange": [
+    {
+      "send": {
+        "v": 1,
+        "id": "1",
+        "event": "pre_tool",
+        "session": "s1",
+        "input": {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "conformance-store"
+          },
+          "cwd": "/work"
+        }
+      }
+    },
+    {
+      "expect": {
+        "api": "store.put",
+        "id": "a1",
+        "args": {
+          "key": "k",
+          "value": {
+            "n": 1
+          }
+        }
+      }
+    },
+    {
+      "send": {
+        "api_reply": "a1",
+        "ok": true,
+        "value": null
+      }
+    },
+    {
+      "expect": {
+        "api": "store.get",
+        "id": "a2",
+        "args": {
+          "key": "k"
+        }
+      }
+    },
+    {
+      "send": {
+        "api_reply": "a2",
+        "ok": true,
+        "value": {
+          "n": 1
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": "1",
+        "context": "stored=1"
+      }
+    },
+    {
+      "send": {
+        "v": 1,
+        "id": "2",
+        "event": "pre_tool",
+        "session": "s1",
+        "input": {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "conformance-config"
+          },
+          "cwd": "/work"
+        }
+      }
+    },
+    {
+      "expect": {
+        "api": "config.get",
+        "id": "a1",
+        "args": {
+          "key": "greeting"
+        }
+      }
+    },
+    {
+      "send": {
+        "api_reply": "a1",
+        "ok": true,
+        "value": "again"
+      }
+    },
+    {
+      "expect": {
+        "id": "2",
+        "context": "greeting=again"
+      }
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema": "loop-spec/v1",
+  "id": "on-call-sentinel",
+  "kind": "sentinel",
+  "purpose": "Keep watch over production signals and page a person with evidence",
+  "cadence": {
+    "cron": "*/5 * * * *",
+    "min_gap_s": 240
+  },
+  "stop": {
+    "operator_stop": true,
+    "complete_when": "unextracted"
+  },
+  "requirements": [
+    {
+      "ref": "agents/on-call.toml"
+    }
+  ],
+  "class": "watch",
+  "budget": {
+    "tokens_per_fire": 20000,
+    "defer_cap": 3
+  },
+  "source": {
+    "verbatim": "Every five minutes, read the new signals, triage them, and page a person when a production service needs attention.",
+    "text_sha256": "b3a75b7b9068f98e4f03f16ef4fe4b614c71733586a3ce1b594a4d2aaff27231"
+  }
+}

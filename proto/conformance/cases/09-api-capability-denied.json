@@ -1,0 +1,47 @@
+{
+  "name": "09-api-capability-denied",
+  "description": "An undeclared capability is an api error the plugin can read.",
+  "exchange": [
+    {
+      "send": {
+        "v": 1,
+        "id": "1",
+        "event": "pre_tool",
+        "session": "s1",
+        "input": {
+          "tool_name": "Bash",
+          "tool_input": {
+            "command": "conformance-secret"
+          },
+          "cwd": "/work"
+        }
+      }
+    },
+    {
+      "expect": {
+        "api": "secrets.handle",
+        "id": "a1",
+        "args": {
+          "name": "api-token"
+        }
+      }
+    },
+    {
+      "send": {
+        "api_reply": "a1",
+        "ok": false,
+        "error": {
+          "code": "capability_denied",
+          "message": "not declared",
+          "fix": "add it to [capabilities] secrets in plugin.toml."
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": "1",
+        "context": "error=capability_denied"
+      }
+    }
+  ]
+}

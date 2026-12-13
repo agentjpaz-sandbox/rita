@@ -1,0 +1,2 @@
+{"name": "seeded red: a record that is not an object is refused", "invoke": "ingest", "args": {"record": "tokens: lots"},
+ "expect": {"ok": false, "error_contains": "must be an object"}}

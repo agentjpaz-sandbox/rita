@@ -1,0 +1,23 @@
+{
+ "name": "an unknown target is refused by name",
+ "invoke": "list",
+ "args": {
+  "target": "nowhere"
+ },
+ "config": {
+  "targets": {
+   "prod": {
+    "kind": "compose",
+    "tags": [
+     "prod"
+    ],
+    "project": "none",
+    "docker": "/nonexistent/docker"
+   }
+  }
+ },
+ "expect": {
+  "ok": false,
+  "error_contains": "unknown target 'nowhere'"
+ }
+}

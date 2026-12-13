@@ -1,0 +1,2 @@
+{"name": "quoted text is not a command", "event": "pre_tool",
+ "input": {"tool_name": "Bash", "tool_input": {"command": "git commit -m 'explain --no-verify'"}}, "expect": {"decision": "allow"}}

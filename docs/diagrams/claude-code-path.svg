@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 366" role="img" aria-labelledby="t d">
+<title id="t">From a prompt in Claude Code to rita and back</title>
+<desc id="d">A prompt typed in Claude Code triggers a hook. The hook runs a thin client, which passes the event to the resident rita daemon over a Unix socket and returns the reply. If the daemon is down, the client checks the core rules itself and starts the daemon.</desc>
+<style>
+svg{--bg:#ffffff;--fg:#1f2328;--mute:#59636e;--line:#8c959f;--box:#f6f8fa;--edge:#d0d7de;--blue:#0969da;--green:#1a7f37;--red:#cf222e;--amber:#9a6700;--bluebg:#ddf4ff;--greenbg:#dafbe1;--redbg:#ffebe9;--amberbg:#fff8c5}
+@media (prefers-color-scheme:dark){svg{--bg:#0d1117;--fg:#e6edf3;--mute:#9198a1;--line:#6e7681;--box:#161b22;--edge:#3d444d;--blue:#4493f8;--green:#3fb950;--red:#f85149;--amber:#d29922;--bluebg:#0c2d6b;--greenbg:#0f3d1f;--redbg:#4c1519;--amberbg:#3b2a00}}
+text{font-family:system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:var(--fg);text-anchor:middle}
+.bg{fill:var(--bg);stroke:var(--edge)}
+.b{fill:var(--box);stroke:var(--edge);stroke-width:1.5}
+.t{font-size:18px;font-weight:600}
+.u{font-size:16px;font-weight:600}
+.s{font-size:15px;fill:var(--mute)}
+.m{font-size:14px;fill:var(--mute)}
+.w{font-weight:600}
+.st{text-anchor:start}.en{text-anchor:end}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+.l{stroke:var(--line);stroke-width:2;fill:none}
+.ld{stroke-dasharray:6 5}
+.cb{fill:var(--bluebg);stroke:var(--blue);stroke-width:2}
+.cg{fill:var(--greenbg);stroke:var(--green);stroke-width:2}
+.cr{fill:var(--redbg);stroke:var(--red);stroke-width:2}
+.ca{fill:var(--amberbg);stroke:var(--amber);stroke-width:2}
+.fb{fill:var(--blue)}.fg{fill:var(--green)}.fr{fill:var(--red)}.fa{fill:var(--amber)}.fm{fill:var(--mute)}
+.sb{stroke:var(--blue)}.sg{stroke:var(--green)}.sr{stroke:var(--red)}.sa{stroke:var(--amber)}
+.tok{fill:var(--blue);stroke:var(--bg);stroke-width:2}
+.hl{fill:none;stroke-width:4;opacity:0}
+.ah{fill:var(--line)}
+.tok{animation:tk 16s linear infinite;transform:translate(150px,84px)}
+.dim{fill:var(--bg);opacity:0;animation:dim 16s linear infinite}
+.down{opacity:0;animation:dim2 16s linear infinite}
+.hf{animation:hf 16s linear infinite}
+.up{animation:up 16s linear infinite}
+@keyframes tk{0%{transform:translate(130px,84px)}12%{transform:translate(510px,84px)}16%{transform:translate(510px,84px)}28%{transform:translate(130px,84px);fill:var(--green)}33%{transform:translate(130px,84px);fill:var(--green)}34%{transform:translate(130px,84px);fill:var(--blue)}44%{transform:translate(375px,84px)}45%{transform:translate(375px,106px);fill:var(--amber)}52%{transform:translate(375px,214px);fill:var(--amber)}53%{transform:translate(375px,240px);fill:var(--amber)}62%{transform:translate(600px,240px);fill:var(--amber)}70%{transform:translate(600px,106px);fill:var(--amber)}72%{transform:translate(600px,84px);fill:var(--green)}73%{transform:translate(510px,84px);fill:var(--green)}88%{transform:translate(130px,84px);fill:var(--green)}100%{transform:translate(130px,84px);fill:var(--green)}}
+@keyframes dim{0%,31%{opacity:0}34%,68%{opacity:0.94}72%,100%{opacity:0}}
+@keyframes dim2{0%,31%{opacity:0}34%,68%{opacity:1}72%,100%{opacity:0}}
+@keyframes up{0%,31%{opacity:1}34%,68%{opacity:0}72%,100%{opacity:1}}
+@keyframes hf{0%,51%{opacity:0}53%,62%{opacity:1}66%,100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="ah"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fb"/></marker>
+<marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fg"/></marker>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fr"/></marker>
+<marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="fa"/></marker>
+</defs>
+<rect class="bg" x=".5" y=".5" width="639" height="365" rx="10"/>
+<path class="l" marker-start="url(#a)" marker-end="url(#a)" d="M132 84H168"/>
+<path class="l" marker-start="url(#a)" marker-end="url(#a)" d="M282 84H318"/>
+<path class="l" marker-start="url(#a)" marker-end="url(#a)" d="M432 84H508"/>
+<text class="m" x="470" y="44">Unix socket</text>
+<path class="l ld sa" marker-end="url(#aa)" d="M375 114V212"/>
+<path class="l ld sa" marker-end="url(#aa)" d="M462 240H600V116"/>
+<text class="m w fa en" x="365" y="168">no answer</text>
+<text class="m w fa en" x="590" y="190">starts it</text>
+<circle class="tok" r="8"/>
+<rect class="b" x="20" y="56" width="110" height="56" rx="8"/><text class="u" x="75" y="90">Claude Code</text>
+<rect class="b" x="170" y="56" width="110" height="56" rx="8"/><text class="u" x="225" y="90">hook</text>
+<rect class="b" x="320" y="56" width="110" height="56" rx="8"/><text class="u" x="375" y="90">thin client</text>
+<rect class="cb" x="510" y="56" width="110" height="56" rx="8"/><text class="u up" x="565" y="90">daemon</text>
+<rect class="dim" x="508" y="54" width="114" height="60" rx="8"/><text class="u fr down" x="565" y="90">down</text>
+<text class="m" x="75" y="134">you type</text><text class="m" x="225" y="134">on each event</text><text class="m" x="550" y="134">always on</text>
+<rect class="ca" x="200" y="214" width="260" height="62" rx="8"/><rect class="hl sa hf" x="200" y="214" width="260" height="62" rx="8"/>
+<text class="u" x="330" y="240">Daemon down?</text><text class="m" x="330" y="262" style="fill:var(--fg)">The client checks core rules itself</text>
+<text class="s" x="320" y="318">Normal path: the client hands the event to the daemon.</text>
+<text class="s" x="320" y="342">Either way, core rules are applied before anything runs.</text>
+</svg>

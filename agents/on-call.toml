@@ -1,0 +1,35 @@
+# On-call: watches signals, triages, pages a person with evidence. It proposes; it does not act
+# on production. Anything that changes a target is a grant it may ask for and never holds.
+
+[agent]
+id = "on-call"
+purpose = "Watch production signals, triage them, and page a person with the evidence"
+model = "alias:triage"
+profile = "default"
+
+[triggers]
+loop = "loops/on-call-sentinel.json"          # loop-spec/v1: cadence and a verified stop
+events = ["alert.fired", "deploy.finished"]
+
+[skills]
+# `signals` is the generic input (signals/v1). `infra` is whichever provider the profile enables;
+# only its read actions are listed here.
+use = ["signals:read", "signals:triage", "infra:list", "infra:status", "infra:logs"]
+
+[plugins]
+use = ["signals", "infra"]
+
+[policy]
+scope = "read-only"
+grants = ["infra:restart", "infra:rollback"]  # may ask for these
+pregrant = ["infra:restart@dev"]              # the operator's standing yes, for the dev target only
+deny = ["infra:destroy", "infra:exec", "infra:apply", "forge:merge", "incident:close"]
+
+[budget]
+usd_per_day = 5
+usd_per_run = 0.5
+max_turns = 30
+
+[report]
+channel = "slack:#on-call"
+ledger = "findings/on-call/"

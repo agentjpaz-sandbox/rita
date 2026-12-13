@@ -1,0 +1,14 @@
+# What the sidecar needs beyond DNS and TCP 443 (already allowed): direct WireGuard and STUN.
+# Without this rule Tailscale still works through its relays on 443, only slower.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-tailscale-direct
+  namespace: rita
+spec:
+  podSelector: {matchLabels: {app: rita}}
+  policyTypes: [Egress]
+  egress:
+    - ports:
+        - {protocol: UDP, port: 41641}
+        - {protocol: UDP, port: 3478}

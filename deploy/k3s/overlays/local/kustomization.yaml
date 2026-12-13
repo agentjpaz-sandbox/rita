@@ -1,0 +1,13 @@
+# A local single-node k3s (k3s in Docker, or k3s on this machine). The image is imported into
+# the node with ../../load-image.sh; nothing is pulled. No tailnet: reach the console with
+#   kubectl -n rita port-forward deploy/rita 7482:7482
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+components:
+  - ../../components/runner
+images:
+  - name: rita
+    newName: rita
+    newTag: dev

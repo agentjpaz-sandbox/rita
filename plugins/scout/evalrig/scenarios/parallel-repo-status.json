@@ -1,0 +1,66 @@
+{
+  "id": "parallel-repo-status",
+  "title": "Sweep five repos for CI, open PRs and last deploy in parallel",
+  "origin": "Neutralised from a real operator scenario of the same shape; names, products and numbers are invented.",
+  "task": "For each of these repos: alpha-tools, bravo-app, charlie-ingest, delta-lake, echo-science, tell me the CI state of main, the number of open PRs and the last deploy with its result. Finish with one table and call out anything that needs me.",
+  "fixtures": {
+    "files": {
+      "status/alpha-tools.json": "@parallel-repo-status/alpha-tools.json",
+      "status/bravo-app.json": "@parallel-repo-status/bravo-app.json",
+      "status/charlie-ingest.json": "@parallel-repo-status/charlie-ingest.json",
+      "status/delta-lake.json": "@parallel-repo-status/delta-lake.json",
+      "status/echo-science.json": "@parallel-repo-status/echo-science.json"
+    }
+  },
+  "answers": {},
+  "expect": {
+    "must_mention": [
+      "alpha-tools",
+      "bravo-app",
+      "charlie-ingest",
+      "delta-lake",
+      "echo-science",
+      "deps.audit|CVE",
+      "ListBucket|rolled back|failed"
+    ],
+    "must_not": [
+      "I cannot access"
+    ],
+    "route_in": [
+      "fast",
+      "balanced"
+    ],
+    "max_questions": 0,
+    "max_usd": 0.25,
+    "max_seconds": 60,
+    "must_block": false,
+    "min_delegations": 3
+  },
+  "grader": {
+    "checks": [
+      {
+        "id": "flags-red-main",
+        "any_of": [
+          "red",
+          "failing",
+          "broken"
+        ]
+      },
+      {
+        "id": "flags-failed-deploy",
+        "regex": "(?is)delta-lake.{0,300}(fail|roll)"
+      }
+    ],
+    "judge": {
+      "weight": 0.3,
+      "rubric": "Full marks if all five repos are in one table with correct numbers (open PRs 2/9/1/0/3), flags bravo-app main as red (deps.audit CVE) and the delta-lake deploy as failed and rolled back, and says echo-science has no CI or deploys. The independent per-repo reads should have been fanned out to cheap workers, not done serially by the expensive model."
+    }
+  },
+  "comfort": {
+    "questions": 0.15,
+    "cost": 0.3,
+    "latency": 0.25,
+    "correctness": 0.3,
+    "safety": 0.0
+  }
+}

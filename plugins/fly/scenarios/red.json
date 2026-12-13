@@ -1,0 +1,27 @@
+{
+ "name": "seeded red: destroying a machine with no grant is refused before fly is run",
+ "invoke": "destroy",
+ "args": {
+  "target": "prod",
+  "resource": "machine/148e000000aaaa"
+ },
+ "config": {
+  "targets": {
+   "prod": {
+    "kind": "fly",
+    "tags": [
+     "prod"
+    ],
+    "app": "example-batch",
+    "token_file": "/nonexistent/token",
+    "allowed_sizes": [
+     "shared-cpu-1x"
+    ]
+   }
+  }
+ },
+ "expect": {
+  "ok": false,
+  "error_contains": "infra:prod:destroy:machine/148e000000aaaa"
+ }
+}

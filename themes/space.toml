@@ -1,0 +1,51 @@
+# themes/space.toml: the space starter theme. A suggestion to edit.
+# Display only: a theme changes the labels a person reads and the aliases they may type.
+# Terms left out (core, dial, channel, org) show their canonical names.
+
+[theme]
+name = "space"
+title = "Space"
+
+[terms.instance]
+word = "orbiter"
+
+[terms.policy]
+word = "flight-director"
+label = "Flight director"
+
+[terms.router]
+word = "navigator"
+
+[terms.console]
+word = "mission-control"
+label = "Mission control"
+
+[terms.grant]
+word = "clearance"
+
+[terms.profile]
+word = "flight-plan"
+label = "Flight plan"
+
+[terms.plugin]
+word = "module"
+
+[terms.agent]
+word = "crew"
+
+[terms.watch]
+word = "capcom"
+
+[terms.loop]
+word = "mission"
+
+[terms.target]
+word = "station"
+
+[terms.audit]
+word = "flight-recorder"
+label = "Flight recorder"
+
+[terms.findings]
+word = "mission-report"
+label = "Mission report"

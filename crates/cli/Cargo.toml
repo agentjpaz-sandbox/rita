@@ -1,0 +1,23 @@
+[package]
+name = "rita-cli"
+description = "The rita binary: daemon, thin hook client and operator commands"
+build = "build.rs"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "rita"
+path = "src/main.rs"
+
+[dependencies]
+rita-core.workspace = true
+rita-sdk.workspace = true
+rita-store = { workspace = true, features = ["sqlite"] }
+rita-builtins.workspace = true
+rita-console.workspace = true
+serde_json.workspace = true
+clap.workspace = true
+toml.workspace = true
+libc = "0.2"

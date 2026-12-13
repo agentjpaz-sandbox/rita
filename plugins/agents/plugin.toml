@@ -1,0 +1,48 @@
+[plugin]
+name = "agents"
+version = "0.1.0"
+description = "Agent definitions: validate agents/<id>.toml, generate what a headless agent needs, scaffold a new one, test one against a fake model"
+kinds = ["skill"]
+protocol = 1
+
+[run]
+tier = "on_demand"
+command = ["python3", "main.py"]
+transport = "stdio"
+deadline_ms = 10000
+
+[capabilities]
+events = []
+secrets = []
+network = []
+writes = ["repo:agents"]       # `new` writes a definition and a scenario stub; `start` writes a bundle under its state directory
+store = false
+meter = false
+
+[cost]
+context_tokens = 0
+model_calls = "none"           # `test` uses a fake model
+
+[actions.list]
+description = "The agent ids in the agents directory"
+
+[actions.validate]
+description = "Validate one definition and its inheritance chain"
+
+[actions.generate]
+description = "The headless bundle, subagent file and router entry for one agent"
+
+[actions.new]
+description = "Scaffold a definition and a scenario stub from an existing agent or the bare template"
+writes = true
+
+[actions.test]
+description = "Run an agent's scenarios against the fake model"
+
+[actions.start]
+description = "Validate an agent, write its bundle to the state directory and record it as registered (no runner executes it yet)"
+writes = true
+
+[actions.stop]
+description = "Remove an agent from the registered list"
+writes = true

@@ -1,0 +1,12 @@
+# The fake model for a headless improvement-advisor run: read the (masked) feedback, rank it, and
+# file one proposal per ranked theme, best first.
+[model]
+usd_per_turn = 0.01
+
+[[step]]
+tool = "feedback:read"
+[[step]]
+tool = "feedback:rank"
+[[step]]
+tool = "report:propose"
+for_each_result_of = "feedback:rank"

@@ -1,0 +1,16 @@
+{
+  "name": "with no accepted proposal there is nothing to share",
+  "invoke": "share",
+  "args": {
+    "repo": "."
+  },
+  "expect": {
+    "ok": true,
+    "result": {
+      "exit": 2,
+      "output": [
+        "no such accepted proposal in the learn store"
+      ]
+    }
+  }
+}

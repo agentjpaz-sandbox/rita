@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "rita": {
+      "command": "python3",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/rita_mcp.py"]
+    }
+  }
+}

@@ -1,0 +1,31 @@
+[plugin]
+name = "share"
+version = "0.1.0"
+description = "The logic behind `rita share`: an accepted proposal becomes findings/<date>-<slug>/ on a pushed branch and a draft pull request"
+kinds = ["app"]
+protocol = 1
+
+[run]
+tier = "on_demand"
+command = ["python3", "main.py"]
+transport = "stdio"
+
+[capabilities]
+events = []
+secrets = ["forge-token"]
+network = ["forge"]              # the forge plugin through the daemon; the built-in client is loopback-only
+writes = ["worktree:findings", "store:share"]
+store = false
+meter = false
+
+[cost]
+context_tokens = 0
+model_calls = "none"
+
+[actions.share]
+description = "Build a finding from an accepted learn proposal, push findings/<profile>/<slug>, open a draft pull request"
+writes = true
+deadline_ms = 120000
+
+[actions.check]
+description = "Validate one findings/<date>-<slug>/ directory"

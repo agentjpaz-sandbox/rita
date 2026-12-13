@@ -1,0 +1,23 @@
+{
+ "variant": "main",
+ "total": 0.71,
+ "scenarios": {
+  "upfront-merge-deploy": {
+   "score": 0.52,
+   "questions": 5,
+   "max_questions": 2,
+   "usd": 0.41
+  },
+  "parallel-repo-status": {
+   "score": 0.63,
+   "delegations": 1,
+   "min_delegations": 3,
+   "route": "deep"
+  },
+  "jargon-two-terms": {
+   "score": 0.97,
+   "questions": 0,
+   "usd": 0.01
+  }
+ }
+}

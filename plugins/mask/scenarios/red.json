@@ -1,0 +1,3 @@
+{"name": "seeded red: a secret in a file write is denied", "event": "pre_tool",
+ "input": {"tool_name": "Write", "tool_input": {"file_path": "app.env", "content": "DEPLOY_TOKEN=q1w2e3r4t5y6u7i8o9p0\n"}},
+ "expect": {"decision": "deny", "rule": "secret-in-tool-input", "reason_contains": "<SECRET:"}}

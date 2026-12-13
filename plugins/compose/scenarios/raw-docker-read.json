@@ -1,0 +1,13 @@
+{
+ "name": "raw docker reads and a local build are not blocked",
+ "event": "pre_tool",
+ "input": {
+  "tool_name": "Bash",
+  "tool_input": {
+   "command": "docker compose -p rita ps && docker build -t web ."
+  }
+ },
+ "expect": {
+  "decision": "allow"
+ }
+}

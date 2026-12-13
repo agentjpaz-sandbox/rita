@@ -1,0 +1,30 @@
+{
+  "name": "05-route",
+  "description": "A router answers a prompt with a decision/v1 record.",
+  "exchange": [
+    {
+      "send": {
+        "v": 1,
+        "id": "1",
+        "event": "prompt",
+        "session": "s1",
+        "input": {
+          "prompt": "add a test"
+        }
+      }
+    },
+    {
+      "expect": {
+        "id": "1",
+        "route": {
+          "v": 1,
+          "route": "fast",
+          "kind": "build",
+          "reason": "rule: conformance",
+          "confidence": 0.75,
+          "layer": "rule"
+        }
+      }
+    }
+  ]
+}

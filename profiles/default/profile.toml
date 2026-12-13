@@ -1,0 +1,31 @@
+# default: what a new operator should run. Everything in `minimal`, plus the secret check and
+# stricter git rules. A profile that extends another can add and tighten, never loosen.
+[profile]
+name = "default"
+extends = "minimal"
+description = "minimal plus the secret mask, no reading credential files, no commits on protected branches, and asks for sudo"
+
+# Routers run as a chain in the order they are enabled: `scout` decides the route, then
+# `headroom` constrains it by capacity. Until [config.headroom] names pools and their readings,
+# headroom has no capacity data and so takes the most conservative route scout offered.
+[plugins]
+enable = ["mask", "scout", "headroom"]
+required = ["mask"]
+
+[switches]
+mask = "enforce"
+scout = "enforce"
+headroom = "enforce"
+
+[policy]
+files = ["policy/default.json"]
+
+[config.gitguard]
+no_commit_on_protected = true
+
+[config.mask]
+pii = "ignore"
+
+# Model aliases. Plugins and the price table speak in aliases; bind them to real models in your
+# own profile or organisation module.
+[aliases]

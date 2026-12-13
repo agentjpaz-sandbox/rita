@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:rita:schema:receipt.v1",
+  "title": "receipt/v1: a signed review verdict",
+  "description": "signature.value is Ed25519 (RFC 8032, pure) over the canonical JSON of `body`: keys sorted by code point, no whitespace, UTF-8 with non-ASCII emitted raw, integers only. `digest` is the sha256 of the same bytes. Verify against a public key from your own trust store, looked up by body.key_id.",
+  "type": "object",
+  "required": ["body", "digest", "signature"],
+  "additionalProperties": false,
+  "properties": {
+    "body": {
+      "type": "object",
+      "required": ["schema", "kind", "subject", "diff_sha256", "lenses", "tier", "verdict", "findings", "reviewer", "inputs", "parent", "key_id", "issued_at"],
+      "additionalProperties": false,
+      "properties": {
+        "schema": {"const": "receipt/v1"},
+        "kind": {"const": "review.verdict"},
+        "subject": {
+          "type": "object",
+          "required": ["head_sha", "base_sha", "repo"],
+          "additionalProperties": false,
+          "properties": {
+            "head_sha": {"type": "string", "pattern": "^[0-9a-f]{7,64}$", "description": "The commit the verdict is for"},
+            "base_sha": {"type": "string"},
+            "repo": {"type": "string"},
+            "pr": {"type": "integer"}
+          }
+        },
+        "diff_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256 of the UTF-8 bytes of the reviewed diff"},
+        "lenses": {"type": "array", "minItems": 1, "items": {"type": "string"}, "description": "The lens set of round 1, sorted"},
+        "tier": {"type": "string"},
+        "verdict": {"enum": ["clean", "blocking"], "description": "There is no value for a review that did not finish: it has no receipt"},
+        "findings": {
+          "type": "object",
+          "required": ["counts", "items"],
+          "additionalProperties": false,
+          "properties": {
+            "counts": {
+              "type": "object",
+              "required": ["blocking"],
+              "additionalProperties": {"type": "integer", "minimum": 0},
+              "description": "blocking, advisory, rejected, unverified, duplicates, invalid. verdict is blocking exactly when counts.blocking > 0."
+            },
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": ["id", "hash", "severity", "file", "line", "outcome"],
+                "additionalProperties": false,
+                "properties": {
+                  "id": {"type": "string"},
+                  "hash": {"type": "string", "pattern": "^[0-9a-f]{64}$", "description": "sha256(\"<file>[:<line>]\\n<claim>\")"},
+                  "severity": {"type": "string"},
+                  "file": {"type": "string"},
+                  "line": {"type": "integer", "minimum": 0},
+                  "outcome": {"enum": ["confirmed", "unverified", "advisory", "refuted", "duplicate"]}
+                }
+              }
+            }
+          }
+        },
+        "reviewer": {
+          "type": "object",
+          "required": ["engine", "isolated", "models"],
+          "additionalProperties": false,
+          "properties": {
+            "engine": {"type": "string", "description": "child, or fake for the deterministic test model. A gate must refuse `fake` outside tests."},
+            "isolated": {"type": "boolean"},
+            "models": {"type": "object", "additionalProperties": {"type": "string"}}
+          }
+        },
+        "inputs": {"type": "object", "additionalProperties": {"type": "string"}, "description": "sha256 of the lens registry and of the prompt set"},
+        "parent": {"type": ["string", "null"], "description": "digest of the previous verdict receipt for this subject"},
+        "key_id": {"type": "string", "pattern": "^ed25519:[0-9a-f]{16}$", "description": "ed25519: + first 16 hex of sha256(raw public key)"},
+        "issued_at": {"type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"}
+      }
+    },
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "signature": {
+      "type": "object",
+      "required": ["alg", "key_id", "public_key", "value"],
+      "additionalProperties": false,
+      "properties": {
+        "alg": {"const": "ed25519"},
+        "key_id": {"type": "string"},
+        "public_key": {"type": "string", "description": "base64 (standard alphabet, padded) of the 32 raw public key bytes. Informational: trust comes from the verifier's own key store."},
+        "value": {"type": "string", "description": "base64 (standard alphabet, padded) of the 64 raw signature bytes"}
+      }
+    }
+  }
+}

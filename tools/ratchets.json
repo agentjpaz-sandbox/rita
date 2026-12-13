@@ -1,0 +1,11 @@
+{
+  "comment": "Ceilings only go down, or up with a reason in the commit message. Checked by tools/ratchets.py.",
+  "core_lines_max": 4000,
+  "core_direct_deps_max": 8,
+  "core_total_deps_max": 46,
+  "workspace_total_deps_max": 68,
+  "org_denylist_sha256_16": [],
+  "model_denylist_sha256_16": ["e12ce8285efc67c6", "c9ad8f2cc1294afa", "5a5110ebe1544b31", "09cf980b5ff304ac", "053ea4804ef1bb33",
+                               "5d72436256ada538"],
+  "org_denylist_substring_lengths": [8, 9, 10, 12]
+}

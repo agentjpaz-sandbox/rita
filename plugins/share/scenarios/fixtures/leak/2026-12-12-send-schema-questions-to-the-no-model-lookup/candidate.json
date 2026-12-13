@@ -1,0 +1,12 @@
+{
+  "authority": "learn",
+  "change": {
+    "lessons.schema-lookup.status": "active",
+    "lessons.schema-lookup.text": "Send schema questions to the no-model lookup."
+  },
+  "evidence_count": 1,
+  "id": "38c26a0588f499a7",
+  "kind": "lesson",
+  "schema": "candidate/v1",
+  "why": "A lesson recorded during a session."
+}

@@ -1,0 +1,48 @@
+# themes/science.toml: the science starter theme. A suggestion to edit.
+# Display only: a theme changes the labels a person reads and the aliases they may type.
+# Terms left out (core, dial, channel, org) show their canonical names.
+
+[theme]
+name = "science"
+title = "Science"
+
+[terms.instance]
+word = "lab"
+
+[terms.policy]
+word = "control"
+
+[terms.router]
+word = "classifier"
+
+[terms.console]
+word = "bench"
+
+[terms.grant]
+word = "permit"
+
+[terms.profile]
+word = "method"
+
+[terms.plugin]
+word = "instrument"
+
+[terms.agent]
+word = "researcher"
+
+[terms.watch]
+word = "observer"
+
+[terms.loop]
+word = "experiment"
+
+[terms.target]
+word = "field-site"
+label = "Field site"
+
+[terms.audit]
+word = "lab-notebook"
+label = "Lab notebook"
+
+[terms.findings]
+word = "papers"

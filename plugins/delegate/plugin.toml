@@ -1,0 +1,38 @@
+[plugin]
+name = "delegate"
+version = "0.1.0"
+description = "Hand a bounded task to another model's CLI in a sandbox: pinned worktree, filtered environment, command guard, slot cap, one spend row per call"
+kinds = ["delegate"]
+protocol = 1
+
+[run]
+tier = "on_demand"
+command = ["python3", "main.py"]
+transport = "stdio"
+deadline_ms = 5000
+
+[capabilities]
+events = []
+secrets = []                       # the delegated CLI uses its own login; no credential passes through here
+network = []                       # this plugin opens no connection; the delegated CLI talks to its model
+writes = ["workspace:delegate"]    # its own worktrees, patches and job files under the state directory
+store = false
+meter = true
+
+[cost]
+context_tokens = 0
+model_calls = "per-run"            # one start, plus one per verify fix round
+
+[actions.run]
+description = "Run one brief to its end and return a delegate-result/v1"
+writes = true
+deadline_ms = 3600000
+
+[actions.status]
+description = "The stored result of a finished run"
+
+[actions.guard]
+description = "Classify one command with the delegate's command guard"
+
+[actions.argv]
+description = "Show the argv a brief would start, without starting it"

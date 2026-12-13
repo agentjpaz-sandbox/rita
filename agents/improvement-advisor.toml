@@ -1,0 +1,33 @@
+# Improvement advisor: reads user feedback and proposes ranked improvements. It only advises.
+# Everything it reads passes the masker first, and it has no way to change the product.
+
+[agent]
+id = "improvement-advisor"
+purpose = "Read user feedback and propose ranked improvements, each with the evidence behind it"
+model = "alias:general"
+profile = "default"
+
+[triggers]
+schedule = "17 6 * * 1"                       # weekly
+events = ["feedback.received"]
+
+[skills]
+# `feedback` reads feedback/v1 exports. Vendor exports are converted by adapters; the one shipped
+# (Hotjar-style) is a stub.
+use = ["feedback:read", "feedback:rank"]
+
+[plugins]
+use = ["feedback"]
+
+[policy]
+scope = "read-only"
+masking = "required"
+deny = ["forge:merge", "forge:push", "forge:approve", "infra:apply", "infra:restart"]
+
+[budget]
+usd_per_run = 2
+max_turns = 40
+
+[report]
+channel = "slack:#improvements"
+ledger = "findings/improvement-advisor/"

@@ -1,0 +1,75 @@
+[plugin]
+name = "compose"
+version = "0.1.0"
+description = "Infra provider for one machine running Docker Compose: the contract verbs over docker compose; behind rita deploy single"
+kinds = ["infra"]
+protocol = 1
+
+[run]
+tier = "on_demand"
+command = ["python3", "main.py"]
+transport = "stdio"
+deadline_ms = 30000
+
+# Policy that holds whenever this provider is enabled: raw docker writes point at the verbs.
+[policy]
+files = ["policy/raw-docker.json"]
+
+[cost]
+context_tokens = 0
+model_calls = "none"
+
+[actions.list]
+description = "List the services of the project"
+writes = false
+deadline_ms = 30000
+
+[actions.status]
+description = "Show one service's state and health"
+writes = false
+deadline_ms = 30000
+
+[actions.logs]
+description = "Bounded log tail of one service"
+writes = false
+deadline_ms = 60000
+
+[actions.plan]
+description = "Render the compose file and show what apply would start; always safe"
+writes = false
+deadline_ms = 120000
+
+[actions.apply]
+description = "Bring the project up and wait until healthy; needs the plan_hash from plan"
+writes = true
+deadline_ms = 1000000
+
+[actions.exec]
+description = "Run an argv in a service"
+writes = true
+deadline_ms = 150000
+
+[actions.scale]
+description = "Stop (0) or start (1) one service"
+writes = true
+deadline_ms = 150000
+
+[actions.restart]
+description = "Restart one service"
+writes = true
+deadline_ms = 150000
+
+[actions.destroy]
+description = "Remove one service's container; volumes are kept"
+writes = true
+deadline_ms = 150000
+
+[actions.cost]
+description = "Not measured yet: always errored"
+writes = false
+deadline_ms = 30000
+
+[actions.verify]
+description = "Run the target's pre-registered post-conditions"
+writes = false
+deadline_ms = 300000

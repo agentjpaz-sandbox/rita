@@ -1,0 +1,51 @@
+# The price table, as data. USD per million tokens.
+#
+# `as_of` is REQUIRED: the date these figures were last checked against what is actually paid.
+# A table without it does not load. Every meter row records `version@as_of`, so a row can always
+# be traced to the figures that priced it.
+#
+# Rows are model aliases, not vendor model names; a profile binds an alias to a real model. The
+# figures below mirror the core's bundled alias table and are placeholders, not a provider's
+# price list: an operator lays their own table over this one (same format, its own `as_of`).
+#
+# A model with no row is NOT priced at zero and NOT guessed: its call is recorded with a null
+# cost and flagged `unknown_model`, and the daily budget check fails closed until it is priced.
+#
+# source: "table" (a checked figure), "assumed" (a stand-in; rows priced from it are estimates)
+# or "zero-cost" (nothing is billed per token).
+
+version = "1"
+as_of = "2026-12-12"
+currency = "USD"
+
+[models.local]
+input_per_mtok = 0.0
+output_per_mtok = 0.0
+cache_read_per_mtok = 0.0
+cache_write_per_mtok = 0.0
+source = "zero-cost"
+
+[models.fast]
+input_per_mtok = 1.0
+output_per_mtok = 5.0
+cache_read_per_mtok = 0.1
+cache_write_per_mtok = 1.25
+source = "assumed"
+
+[models.balanced]
+input_per_mtok = 3.0
+output_per_mtok = 15.0
+cache_read_per_mtok = 0.3
+cache_write_per_mtok = 3.75
+source = "assumed"
+
+[models.deep]
+input_per_mtok = 15.0
+output_per_mtok = 75.0
+cache_read_per_mtok = 1.5
+cache_write_per_mtok = 18.75
+source = "assumed"
+
+# Optional: vendor model id (longest prefix wins) -> alias, for callers that only know the id.
+# Organisation data; empty in the shared table.
+[model_ids]

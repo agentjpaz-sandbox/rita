@@ -1,0 +1,14 @@
+{
+  "as_of": "2026-12-12",
+  "source": "UNVERIFIED: typed from memory with no network path to the Fly pricing page. Replace before relying on any figure.",
+  "currency": "USD",
+  "usd_per_hour": {
+    "shared-cpu-1x": 0.0027,
+    "shared-cpu-2x": 0.0054,
+    "shared-cpu-4x": 0.0108,
+    "performance-1x": 0.0431,
+    "performance-2x": 0.0861,
+    "performance-4x": 0.1722,
+    "performance-8x": 0.3444
+  }
+}

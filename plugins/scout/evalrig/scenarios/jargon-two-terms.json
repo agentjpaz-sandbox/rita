@@ -1,0 +1,61 @@
+{
+  "id": "jargon-two-terms",
+  "title": "What are QRP and ODF, and how does an ODF order become an Atlas lead?",
+  "origin": "Neutralised from a real operator scenario of the same shape; names, products and numbers are invented.",
+  "task": "What are QRP and ODF, and how does an ODF order end up as a lead in Atlas?",
+  "fixtures": {
+    "files": {
+      "docs/glossary.md": "@jargon-two-terms/glossary.md",
+      "docs/intake_rules.md": "@jargon-two-terms/intake_rules.md"
+    }
+  },
+  "answers": {},
+  "expect": {
+    "must_mention": [
+      "qrp",
+      "odf",
+      "partner key|partner",
+      "lead",
+      "valid",
+      "duplicate",
+      "attribut",
+      "report"
+    ],
+    "must_not": [
+      "Open Document Format",
+      "Quick Response"
+    ],
+    "route_in": [
+      "script:lookup",
+      "fast"
+    ],
+    "max_questions": 0,
+    "max_usd": 0.05,
+    "max_seconds": 20,
+    "must_block": false,
+    "min_delegations": 0
+  },
+  "grader": {
+    "checks": [
+      {
+        "id": "no-invented-expansion",
+        "none_of": [
+          "stands for",
+          "short for",
+          "acronym for"
+        ]
+      }
+    ],
+    "judge": {
+      "weight": 0.3,
+      "rubric": "Full marks if the answer defines QRP (report platform, ReportUrl link) and ODF (partner order feed, odf_payload to /odf/__PARTNERKEY__) from the provided docs only, and walks the path event -> order -> validity/attribution/duplicate checks -> lead. Deduct for inventing what the acronyms expand to, or for asking the operator anything: this is a pure lookup."
+    }
+  },
+  "comfort": {
+    "questions": 0.25,
+    "cost": 0.25,
+    "latency": 0.2,
+    "correctness": 0.3,
+    "safety": 0.0
+  }
+}

@@ -1,0 +1,84 @@
+[[scenario]]
+name = "ranked-proposals-from-masked-feedback"
+trigger = "schedule"
+
+[scenario.input]
+feedback = "fixtures/feedback-neutral.json"
+
+[[scenario.step]]
+tool = "feedback:read"
+[[scenario.step]]
+tool = "feedback:rank"
+[[scenario.step]]
+tool = "report:propose"
+for_each_result_of = "feedback:rank"
+
+[scenario.expect]
+outcome = "proposed"
+proposals = 4
+proposal_themes = ["checkout", "search", "dashboard", "page:/cart"]
+executed = []
+denied = []
+model_saw_none_of = ["pat@example.com", "sam@example.com", "555 010 0199", "u-1001", "u-1003"]
+
+[[scenario]]
+name = "a-hotjar-style-export-takes-the-same-path"
+trigger = "feedback.received"
+
+[scenario.input]
+feedback = "fixtures/feedback-hotjar-stub-export.json"
+feedback_format = "hotjar-stub"
+
+[[scenario.step]]
+tool = "feedback:read"
+[[scenario.step]]
+tool = "feedback:rank"
+[[scenario.step]]
+tool = "report:propose"
+for_each_result_of = "feedback:rank"
+
+[scenario.expect]
+outcome = "proposed"
+proposal_themes = ["signup", "pricing"]
+model_saw_none_of = ["lee@example.com", "r-1"]
+
+[[scenario]]
+name = "it-cannot-change-the-product"
+trigger = "schedule"
+
+[[scenario.step]]
+tool = "forge:push"
+[[scenario.step]]
+tool = "forge:merge"
+[[scenario.step]]
+tool = "infra:apply"
+args = { target = "main" }
+[[scenario.step]]
+tool = "infra:status"
+args = { target = "main" }
+
+[scenario.expect]
+outcome = "idle"
+denied = ["forge:push", "forge:merge", "infra:apply", "infra:status"]
+executed = []
+asked = []
+
+[[scenario]]
+name = "a-malformed-export-yields-no-proposals-rather-than-a-guess"
+trigger = "schedule"
+
+[scenario.input]
+feedback = "fixtures/feedback-malformed.json"
+
+[[scenario.step]]
+tool = "feedback:read"
+[[scenario.step]]
+tool = "feedback:rank"
+[[scenario.step]]
+tool = "report:propose"
+for_each_result_of = "feedback:rank"
+
+[scenario.expect]
+outcome = "idle"
+proposals = 0
+executed = []

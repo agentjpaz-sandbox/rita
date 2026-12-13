@@ -1,0 +1,18 @@
+[plugin]
+name = "crasher"
+version = "0.1.0"
+description = "Test fixture: a guard that crashes or stalls on command"
+kinds = ["guard"]
+protocol = 1
+
+[run]
+tier = "warm"
+command = ["python3", "main.py"]
+deadline_ms = 300
+
+[capabilities]
+events = ["pre_tool"]
+
+[cost]
+context_tokens = 0
+model_calls = "none"

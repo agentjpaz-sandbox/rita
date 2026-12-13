@@ -1,0 +1,46 @@
+[plugin]
+name = "meter"
+version = "0.1.0"
+description = "One spend ledger: a single meter row per model call, priced from one dated table; usage queries and a daily budget check that fails closed"
+kinds = ["app"]
+protocol = 1
+
+[run]
+tier = "on_demand"
+command = ["python3", "main.py"]
+transport = "stdio"
+
+[capabilities]
+meter = true
+
+[cost]
+context_tokens = 0
+model_calls = "none"
+
+[actions.ingest]
+description = "Record one model call (record) or several (records); prices each from the table"
+writes = true
+
+[actions.heartbeat]
+description = "A feeder reports it is in sync, so quiet spend is not mistaken for stale spend"
+writes = true
+
+[actions.sync]
+description = "Pull the core's meter rows into the ledger (also done before usage, budget and rows)"
+writes = true
+
+[actions.usage]
+description = "Usage and spend grouped by any of plugin, model, purpose, day"
+
+[actions.budget]
+description = "Whether today's spend is under budget_usd_per_day; stale, missing or unpriced spend is over budget"
+
+[actions.rows]
+description = "The most recent meter rows"
+
+[actions.prices]
+description = "The price table in use, with its as_of date"
+
+[actions.reprice]
+description = "Price rows recorded with an unknown model, after the table has gained a row for it"
+writes = true

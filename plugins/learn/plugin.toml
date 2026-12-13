@@ -1,0 +1,43 @@
+[plugin]
+name = "learn"
+version = "0.1.0"
+description = "Mines scrubbed session outcomes for candidate lessons, gates them on the scenarios, and writes proposals. Propose-only."
+kinds = ["learn"]
+protocol = 1
+
+[run]
+tier = "warm"
+command = ["python3", "main.py"]
+transport = "stdio"
+deadline_ms = 30000              # session_end runs the gate; post_tool answers in milliseconds
+
+[capabilities]
+events = ["post_tool", "session_end"]
+secrets = []
+network = []
+writes = ["store:learn"]        # its own proposals and timeline; nothing else, ever
+store = false
+meter = false
+
+[cost]
+context_tokens = 0
+model_calls = "none"
+
+[actions.ingest]
+description = "Scrub and store session_outcome/v1 and lesson/v1 records"
+writes = true
+
+[actions.run]
+description = "Mine candidates, gate each on the scenario scorer, write proposals for the ones that do no harm"
+writes = true
+deadline_ms = 30000              # session_end runs the gate; post_tool answers in milliseconds0
+
+[actions.list]
+description = "List recorded proposals"
+
+[actions.decisions]
+description = "Read the learn.decision timeline"
+
+[actions.force]
+description = "Record a proposal the gate rejected, marked forced, with the operator and the reason"
+writes = true

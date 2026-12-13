@@ -1,0 +1,9 @@
+[
+  {"v": 1, "id": "1", "event": "post_tool", "session": "recorded-session-1",
+   "input": {"tool_name": "Bash", "tool_input": {"command": "make test"}, "tool_response": {"exit_code": 0}, "cwd": "/work"}},
+  {"v": 1, "id": "2", "event": "post_tool", "session": "recorded-session-1",
+   "input": {"tool_name": "remember",
+             "tool_input": {"lesson": "Send schema questions to the no-model lookup. The lookup answers them without a model call."},
+             "tool_response": {"exit_code": 0}, "cwd": "/work"}},
+  {"v": 1, "id": "3", "event": "session_end", "session": "recorded-session-1", "input": {"reason": "exit"}}
+]

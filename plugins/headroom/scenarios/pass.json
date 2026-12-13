@@ -1,0 +1,5 @@
+{"name": "status answers with the pool readings", "invoke": "status",
+ "config": {"task_kinds": {"default": [{"pool": "plan-a", "model": "balanced"}]},
+            "pools": {"plan-a": {"kind": "plan"}},
+            "pool_sources": {"plan-a": {"adapter": "plan_usage", "path": "/nonexistent/plan-a.json"}}},
+ "expect": {"ok": true}}

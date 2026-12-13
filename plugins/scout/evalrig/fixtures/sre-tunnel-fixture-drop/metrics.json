@@ -1,0 +1,22 @@
+{
+ "open_tunnels": {
+  "count": 4,
+  "oldest_hours": 21.9,
+  "local_ports": [
+   5433,
+   5433,
+   5434,
+   5433
+  ]
+ },
+ "test_runs_last_24h": {
+  "count": 7,
+  "using_port_5433": 5
+ },
+ "refused_drop_database": {
+  "count": 1,
+  "role": "app_readonly",
+  "target": "app_prod"
+ },
+ "prod_rows_changed": 0
+}

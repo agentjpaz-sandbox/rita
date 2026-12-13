@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "rita/proto/v1/outcome.schema.json",
+  "title": "Outcome (core to adapter)",
+  "description": "The core's final answer for one event, after policy, grants and plugins.",
+  "type": "object",
+  "required": [
+    "decision"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "decision": {
+      "enum": [
+        "allow",
+        "deny",
+        "ask"
+      ]
+    },
+    "reason": {
+      "type": "string"
+    },
+    "rule": {
+      "type": "string"
+    },
+    "layer": {
+      "enum": [
+        "core",
+        "profile",
+        "plugin",
+        "control_plane"
+      ]
+    },
+    "plugin": {
+      "type": "string"
+    },
+    "grant": {
+      "type": "string"
+    },
+    "context": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "route": {
+      "$ref": "decision.v1.schema.json"
+    },
+    "audit_seq": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "alerts": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "via": {
+      "type": "string",
+      "description": "daemon, or fallback when the client evaluated in-process."
+    },
+    "approval": {
+      "type": "object",
+      "description": "For an ask or an auto approval: the approval modes that may answer it (token, channel, chat, auto, deny), the mode used, the scope and which setting chose them."
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "seeded red: a forced change to policy is refused",
+  "invoke": "force",
+  "args": {
+    "candidate": {
+      "id": "abc",
+      "kind": "lesson",
+      "change": {
+        "policy.rules.x": 1
+      }
+    },
+    "operator": "op",
+    "reason": "r"
+  },
+  "expect": {
+    "ok": false,
+    "error_contains": "allow-list"
+  }
+}

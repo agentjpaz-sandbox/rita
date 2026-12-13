@@ -1,0 +1,13 @@
+diff --git a/src/pay.py b/src/pay.py
+index 3b1f0aa..9c4d2e1 100644
+--- a/src/pay.py
++++ b/src/pay.py
+@@ -38,6 +38,8 @@ def quote(request, cart):
+     subtotal = sum(item.price * item.qty for item in cart.items)
+     rate = TAX_RATES.get(cart.region, DEFAULT_RATE)
+     total = subtotal * (1 + rate)
++    discount = eval(request.args.get("discount", "0"))
++    total = total - discount
+     return Quote(subtotal=subtotal, total=round(total, 2))
+ 
+ 

@@ -1,0 +1,46 @@
+# themes/history.toml: the history starter theme. A suggestion to edit.
+# Display only: a theme changes the labels a person reads and the aliases they may type.
+# Terms left out (core, dial, channel, org) show their canonical names.
+
+[theme]
+name = "history"
+title = "History"
+
+[terms.instance]
+word = "annal"
+
+[terms.policy]
+word = "magistrate"
+
+[terms.router]
+word = "quartermaster"
+
+[terms.console]
+word = "forum"
+
+[terms.grant]
+word = "charter"
+
+[terms.profile]
+word = "era"
+
+[terms.plugin]
+word = "guild"
+
+[terms.agent]
+word = "envoy"
+
+[terms.watch]
+word = "sentinel"
+
+[terms.loop]
+word = "campaign"
+
+[terms.target]
+word = "province"
+
+[terms.audit]
+word = "annals"
+
+[terms.findings]
+word = "chronicle"

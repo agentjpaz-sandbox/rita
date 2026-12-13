@@ -1,0 +1,24 @@
+{
+ "name": "seeded red: restart on a prod target with no grant is refused before docker is run",
+ "invoke": "restart",
+ "args": {
+  "target": "prod",
+  "resource": "service/daemon"
+ },
+ "config": {
+  "targets": {
+   "prod": {
+    "kind": "compose",
+    "tags": [
+     "prod"
+    ],
+    "project": "none",
+    "docker": "/nonexistent/docker"
+   }
+  }
+ },
+ "expect": {
+  "ok": false,
+  "error_contains": "needs the grant 'infra:prod'"
+ }
+}

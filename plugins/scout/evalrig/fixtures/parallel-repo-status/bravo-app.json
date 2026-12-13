@@ -1,0 +1,1 @@
+{"repo": "example-org/bravo-app", "main_ci": "red", "main_ci_reason": "deps.audit reports a CVE in a transitive dependency", "open_prs": 9, "last_deploy": {"what": "prod", "at": "2026-03-04T18:30Z", "result": "ok"}}

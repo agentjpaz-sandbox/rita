@@ -1,0 +1,3 @@
+{"name": "a secret in a tool's output is named by token, never repeated", "event": "post_tool",
+ "input": {"tool_name": "Read", "tool_input": {"file_path": "app.env"}, "tool_response": {"content": "DEPLOY_TOKEN=q1w2e3r4t5y6u7i8o9p0\n"}},
+ "expect": {"decision": "allow", "context_contains": "<SECRET:"}}
