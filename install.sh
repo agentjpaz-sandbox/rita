@@ -7,8 +7,9 @@
 # On a machine: unpacks to $INSTALL_DIR/rita (default ~/.local/opt/rita) and links $BIN_DIR/rita
 # (default ~/.local/bin/rita). Run it again to update. In GitHub Actions (the setup-rita action):
 # unpacks under $RUNNER_TEMP and adds to $GITHUB_PATH.
-# Env: CHANNEL (stable|beta), VERSION (a tag such as v0.3.0; overrides CHANNEL), REPO (owner/name),
-# RITA_RELEASE_URL (a base URL holding the tarballs, for a mirror or a test).
+# Env: CHANNEL (stable|beta), VERSION (a tag such as v0.3.0; overrides CHANNEL), REPO (owner/name, for a
+# fork's releases), RITA_RELEASE_URL (a base URL holding the tarballs, for a mirror or a test).
+# The repository is recorded in $INSTALL_DIR/rita/source, so `rita update` keeps installing from it.
 set -euo pipefail
 case "$(uname -s)-$(uname -m)" in
   Linux-x86_64) target=x86_64-unknown-linux-gnu ;;
@@ -36,6 +37,8 @@ curl -fsSL --retry 3 -o "$dest/$name.tar.gz.sha256" "$url/$name.tar.gz.sha256"
   || { echo "setup-rita: $name.tar.gz does not match its sha256. Fix: retry; if it persists, report it." >&2; exit 1; }
 tar -xzf "$dest/$name.tar.gz" -C "$dest"
 rm -f "$dest/$name.tar.gz" "$dest/$name.tar.gz.sha256"
+# Where this came from, for `rita update` (a mirror URL is not recorded: it is a one-off).
+[ -n "${RITA_RELEASE_URL:-}" ] || echo "repo=$repo" > "$dest/source"
 bin="$dest/$name/bin"; root="$dest/$name/share/rita"
 version="$("$bin/rita" --version)"
 echo "setup-rita: $version from $url ($target)"
