@@ -17,25 +17,32 @@ All of these reach the same core, so the same rules apply whichever you use.
 
 ## Install
 
-Prebuilt for Linux (x86_64, arm64) and macOS (Apple silicon). Each tarball holds `bin/rita` and
-`share/rita` (profiles, Python plugins and SDK); unpack it anywhere and put its `bin` on `PATH`.
-
-| Channel | What | Download |
-| --- | --- | --- |
-| stable | tagged releases `vX.Y.Z` | `releases/latest/download/rita-<target>.tar.gz` |
-| beta | every commit on `main` that passes CI; replaced on each commit | `releases/download/beta/rita-beta-<target>.tar.gz` |
-
-`<target>` is `x86_64-unknown-linux-gnu`, `aarch64-unknown-linux-gnu` or `aarch64-apple-darwin`.
+On Linux (x86_64, arm64) or macOS (Apple silicon), with `curl`, `tar` and `python3`:
 
 ```sh
-target=x86_64-unknown-linux-gnu
-curl -fsSL "https://github.com/alexjpaz/rita/releases/download/beta/rita-beta-$target.tar.gz" | tar -xz -C ~/.local/opt
-export PATH="$HOME/.local/opt/rita-beta-$target/bin:$PATH"
+curl -fsSL https://raw.githubusercontent.com/alexjpaz/rita/main/install.sh | bash               # stable
+curl -fsSL https://raw.githubusercontent.com/alexjpaz/rita/main/install.sh | CHANNEL=beta bash  # latest main
 rita --version
 ```
 
+It unpacks to `~/.local/opt/rita`, links `~/.local/bin/rita` (and says so if that is not on your
+`PATH`), and checks the download's sha256. Run it again to update; `VERSION=v0.3.0` pins a release.
+
+| Channel | What |
+| --- | --- |
+| stable | tagged releases `vX.Y.Z` |
+| beta | every commit on `main` that passes CI, replaced on each commit |
+
+Each release also carries the Python SDK as a wheel (`rita_sdk-<version>-py3-none-any.whl`).
 Your own profiles and plugins live outside the install: `~/.config/rita/{profiles,plugins}`, or any
-directories on `RITA_PROFILE_PATH` and `RITA_PLUGIN_PATH`. A profile there can `extends = "default"`.
+directories on `RITA_PROFILE_PATH` and `RITA_PLUGIN_PATH`; a profile there can `extends = "default"`.
+`rita paths` shows where everything is. In another repository's CI:
+
+```yaml
+- uses: alexjpaz/rita/.github/actions/setup-rita@main
+  with:
+    channel: beta   # or stable, or version: v0.3.0
+```
 
 ## Quick start
 

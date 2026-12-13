@@ -91,8 +91,29 @@ jobs:
           name: ${{ matrix.target }}
           path: dist/*
 
+  sdk:
+    # The Python SDK as a wheel (standard library only, so one wheel for every platform).
+    needs: plan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip wheel --no-deps -w dist sdk/python
+      - name: Smoke test
+        run: |
+          python -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q dist/rita_sdk-*.whl
+          cd "$RUNNER_TEMP" && "$RUNNER_TEMP/v/bin/python" -c "import rita_sdk, rita_channel, rita_mask; print('rita-sdk ok')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdk-python
+          path: dist/*.whl
+
   publish:
-    needs: [plan, build]
+    needs: [plan, build, sdk]
     runs-on: ubuntu-latest
     permissions:
       contents: write

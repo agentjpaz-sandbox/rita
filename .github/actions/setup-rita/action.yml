@@ -1,0 +1,28 @@
+name: setup-rita
+description: >-
+  Install a released rita for an add-on's CI: puts bin/rita on PATH and sets RITA_SDK_PATH to its
+  Python SDK. Runs on Linux (x64, arm64) and macOS (arm64) runners.
+inputs:
+  channel:
+    description: "stable (the latest vX.Y.Z release) or beta (the latest commit on main that passed CI)"
+    default: stable
+  version:
+    description: "A release tag such as v0.3.0. Overrides channel."
+    default: ""
+outputs:
+  root:
+    description: "share/rita of the installed copy (profiles, plugins, Python SDK)"
+    value: ${{ steps.install.outputs.root }}
+  version:
+    description: "What `rita --version` printed"
+    value: ${{ steps.install.outputs.version }}
+runs:
+  using: composite
+  steps:
+    - id: install
+      shell: bash
+      env:
+        CHANNEL: ${{ inputs.channel }}
+        VERSION: ${{ inputs.version }}
+        REPO: ${{ github.action_repository || 'alexjpaz/rita' }}
+      run: bash "${{ github.action_path }}/../../../install.sh"
