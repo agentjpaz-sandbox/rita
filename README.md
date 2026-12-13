@@ -52,7 +52,7 @@ It unpacks to `~/.local/opt/rita`, links `~/.local/bin/rita` (and says so if tha
 
 | Channel | What |
 | --- | --- |
-| stable | tagged releases `vX.Y.Z` |
+| stable | `vX.Y.Z`, published automatically when a new version in `Cargo.toml` reaches `main` and passes CI |
 | beta | every commit on `main` that passes CI, replaced on each commit |
 
 Each release also carries the Python SDK as a wheel (`rita_sdk-<version>-py3-none-any.whl`).
