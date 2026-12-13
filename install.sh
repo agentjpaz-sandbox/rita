@@ -18,7 +18,9 @@ case "$(uname -s)-$(uname -m)" in
 esac
 repo="${REPO:-alexjpaz/rita}"
 if [ -n "${RITA_RELEASE_URL:-}" ]; then
-  name="rita$([ "${CHANNEL:-stable}" = beta ] && echo -beta)-$target"; url="$RITA_RELEASE_URL"
+  # The tarball names the channel: rita-<target> (stable) or rita-beta-<target>.
+  if [ "${CHANNEL:-stable}" = beta ]; then name="rita-beta-$target"; else name="rita-$target"; fi
+  url="$RITA_RELEASE_URL"
 elif [ -n "${VERSION:-}" ]; then
   name="rita-$target"; url="https://github.com/$repo/releases/download/$VERSION"
 elif [ "${CHANNEL:-stable}" = beta ]; then
