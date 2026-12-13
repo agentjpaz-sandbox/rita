@@ -35,6 +35,7 @@ curl -fsSL --retry 3 -o "$dest/$name.tar.gz.sha256" "$url/$name.tar.gz.sha256"
 (cd "$dest" && { command -v sha256sum >/dev/null && sha256sum -c "$name.tar.gz.sha256" || shasum -a 256 -c "$name.tar.gz.sha256"; } >/dev/null) \
   || { echo "setup-rita: $name.tar.gz does not match its sha256. Fix: retry; if it persists, report it." >&2; exit 1; }
 tar -xzf "$dest/$name.tar.gz" -C "$dest"
+rm -f "$dest/$name.tar.gz" "$dest/$name.tar.gz.sha256"
 bin="$dest/$name/bin"; root="$dest/$name/share/rita"
 version="$("$bin/rita" --version)"
 echo "setup-rita: $version from $url ($target)"
