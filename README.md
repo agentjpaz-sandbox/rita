@@ -34,9 +34,11 @@ pip install "rita-sdk @ https://github.com/alexjpaz/rita/releases/download/beta/
 # or, no install: export PYTHONPATH="$(rita paths sdk-python)"
 ```
 
-Update with `rita update` (the latest of the channel you installed; `--channel stable`,
-`--version v0.3.0` or `--dry-run` to choose or preview). `rita --version` names the commit, since
-every beta of one version shares its number. Drop `CHANNEL=beta` once there is a tagged release.
+Update with `rita update` (the latest of the channel you installed, from the repository you installed
+from; `--channel stable`, `--version v0.3.0`, `--repo owner/name` or `--dry-run` to choose or preview).
+A fork's own releases install with `REPO=owner/name` before `bash`; `rita update` then stays on them.
+`rita --version` names the commit, since every beta of one version shares its number. Drop
+`CHANNEL=beta` once there is a tagged release.
 
 ## Ways in
 
