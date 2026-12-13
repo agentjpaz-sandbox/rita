@@ -1,0 +1,608 @@
+//! `rita claude-code`: hand the active profile's skill plugins to Claude Code, and take them back.
+//!
+//! A `skill` plugin ships `rules/*.md`, `skills/<name>/SKILL.md` and `agents/*.md` for an agent to read.
+//! The hooks do not carry them, so `sync` builds one Claude Code plugin from every enabled skill plugin,
+//! under rita's state (`<state>/claude-code/plugin`): the skills and agents as they are, and the rules
+//! as session-start context. Every file it writes is listed, with its sha256, in
+//! `<state>/claude-code/manifest.json`, which is what `clean` and `reset` go by.
+//!
+//! - `sync` writes only under `<state>/claude-code/`. With `--register` it also adds the generated
+//!   plugin and rita's own `claude-code` plugin to `env.CLAUDE_CODE_PLUGIN_DIRS` in Claude Code's
+//!   settings, after copying the settings file, byte for byte, to `settings.before-rita.json`.
+//! - `clean` removes the generated files that still match the manifest (an edited one is kept and
+//!   named, unless `--force`) and takes back only the entries `--register` added.
+//! - `reset` is `clean --force`, then the settings file as it was before rita: the original bytes when
+//!   nothing else in it changed since, otherwise the current file with rita's entries removed. Then
+//!   `<state>/claude-code/` is gone and Claude Code is as it was before `sync`.
+//!
+//! Every subcommand takes `--dry-run`. The settings file is `$CLAUDE_CONFIG_DIR/settings.json`, else
+//! `~/.claude/settings.json`; registering rewrites it as sorted, two-space JSON.
+
+use crate::app;
+use clap::{Arg, ArgAction, ArgMatches, Command};
+use rita_core::util::{iso, now_ms, sha256_hex};
+use serde_json::{json, Map, Value};
+use std::collections::BTreeMap;
+use std::fs;
+use std::path::{Path, PathBuf};
+
+const PLUGIN_NAME: &str = "rita-skills";
+const DIRS_VAR: &str = "CLAUDE_CODE_PLUGIN_DIRS";
+
+pub fn command() -> Command {
+    let dry = || Arg::new("dry-run").long("dry-run").action(ArgAction::SetTrue).help("Say what would change, and change nothing");
+    Command::new("claude-code")
+        .about("Hand the profile's skill plugins (rules, skills, agents) to Claude Code; clean up or reset")
+        .subcommand_required(true)
+        .subcommand(
+            Command::new("sync")
+                .about("Build one Claude Code plugin from the enabled skill plugins, under rita's state")
+                .arg(Arg::new("register").long("register").action(ArgAction::SetTrue)
+                    .help("Also add it, and rita's claude-code plugin, to CLAUDE_CODE_PLUGIN_DIRS in Claude Code's settings (backed up first)"))
+                .arg(Arg::new("force").long("force").action(ArgAction::SetTrue).help("Replace generated files even if they were edited"))
+                .arg(dry()),
+        )
+        .subcommand(Command::new("status").about("What sync wrote, what was edited since, and what was registered")
+            .arg(Arg::new("json").long("json").action(ArgAction::SetTrue)))
+        .subcommand(
+            Command::new("clean")
+                .about("Remove what sync wrote and take back what --register added")
+                .arg(Arg::new("force").long("force").action(ArgAction::SetTrue).help("Remove generated files even if they were edited"))
+                .arg(dry()),
+        )
+        .subcommand(Command::new("reset").about("clean --force, then Claude Code's settings as they were before rita").arg(dry()))
+}
+
+pub fn run(m: &ArgMatches) -> i32 {
+    let home = app::home();
+    let ws = Workspace::new(home.state.join("claude-code"), settings_path());
+    let (name, sub) = m.subcommand().expect("a subcommand is required");
+    let dry = sub.try_get_one::<bool>("dry-run").ok().flatten().copied().unwrap_or(false);
+    let force = sub.try_get_one::<bool>("force").ok().flatten().copied().unwrap_or(false);
+    let result = match name {
+        "sync" => sources(&home).and_then(|(profile, src)| {
+            let root = home.root.as_ref().map(|r| r.join("plugins/claude-code")).filter(|p| p.join(".claude-plugin").is_dir());
+            ws.sync(&profile, &src, force, sub.get_flag("register").then_some(root).flatten().as_deref(), sub.get_flag("register"), dry)
+        }),
+        "status" => ws.status().map(|v| {
+            if sub.get_flag("json") { vec![v.to_string()] } else { describe(&v) }
+        }),
+        "clean" => ws.clean(force, dry),
+        "reset" => ws.reset(dry),
+        _ => unreachable!("clap knows the subcommands"),
+    };
+    match result {
+        Ok(lines) => {
+            for l in lines {
+                println!("{l}");
+            }
+            0
+        }
+        Err(e) => app::fail(format!("rita claude-code {name}: {e}")),
+    }
+}
+
+/// `$CLAUDE_CONFIG_DIR/settings.json`, else `~/.claude/settings.json`.
+pub fn settings_path() -> PathBuf {
+    let env = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
+    match env("CLAUDE_CONFIG_DIR") {
+        Some(d) => d.join("settings.json"),
+        None => env("HOME").unwrap_or_default().join(".claude/settings.json"),
+    }
+}
+
+/// The active profile's name and its enabled skill plugins, as (name, directory).
+fn sources(home: &rita_core::util::Home) -> Result<(String, Vec<(String, PathBuf)>), String> {
+    let name = home.active_profile().ok_or("no active profile. Fix: `rita profile use <name>`, or --profile <name>")?;
+    let profile = rita_core::profile::Profile::load(&name, home)?;
+    let mut out = Vec::new();
+    for (dir, manifest) in super::plugin::discover() {
+        if let (Some(dir), Ok(m)) = (dir, manifest) {
+            if m.has_kind("skill") && profile.enable.contains(&m.name) {
+                out.push((m.name, dir));
+            }
+        }
+    }
+    Ok((name, out))
+}
+
+fn describe(v: &Value) -> Vec<String> {
+    if v.is_null() {
+        return vec!["nothing synced: `rita claude-code sync` builds the plugin".into()];
+    }
+    let mut out = vec![format!("profile {} at {}, {} file(s) in {}", v["profile"].as_str().unwrap_or("?"),
+                               v["generated_at"].as_str().unwrap_or("?"), v["files"], v["plugin_dir"].as_str().unwrap_or("?"))];
+    for k in ["edited", "missing"] {
+        for f in v[k].as_array().into_iter().flatten() {
+            out.push(format!("  {k}: {}", f.as_str().unwrap_or("?")));
+        }
+    }
+    match v["registered"].as_array() {
+        Some(dirs) if !dirs.is_empty() => out.push(format!("registered in {}: {}", v["settings"].as_str().unwrap_or("?"),
+                                                           dirs.iter().filter_map(Value::as_str).collect::<Vec<_>>().join(":"))),
+        _ => out.push("not registered: load it with `claude --plugin-dir <plugin_dir>`, or sync --register".into()),
+    }
+    out
+}
+
+/// What `sync` builds and what `clean` and `reset` undo, rooted at `<state>/claude-code`.
+pub struct Workspace {
+    pub dir: PathBuf,
+    pub settings: PathBuf,
+}
+
+impl Workspace {
+    pub fn new(dir: PathBuf, settings: PathBuf) -> Workspace {
+        Workspace { dir, settings }
+    }
+    fn plugin(&self) -> PathBuf {
+        self.dir.join("plugin")
+    }
+    fn manifest_path(&self) -> PathBuf {
+        self.dir.join("manifest.json")
+    }
+    fn backup(&self) -> PathBuf {
+        self.dir.join("settings.before-rita.json")
+    }
+    fn manifest(&self) -> Result<Option<Value>, String> {
+        match fs::read_to_string(self.manifest_path()) {
+            Ok(t) => serde_json::from_str(&t).map(Some).map_err(|e| format!("{}: {e}", self.manifest_path().display())),
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+            Err(e) => Err(format!("{}: {e}", self.manifest_path().display())),
+        }
+    }
+
+    /// The generated files, relative to the plugin directory, with their contents and where each came from.
+    fn build(&self, profile: &str, sources: &[(String, PathBuf)]) -> Result<BTreeMap<String, (Vec<u8>, String)>, String> {
+        let mut files: BTreeMap<String, (Vec<u8>, String)> = BTreeMap::new();
+        let mut put = |rel: String, bytes: Vec<u8>, from: String| -> Result<(), String> {
+            if let Some((_, other)) = files.get(&rel) {
+                return Err(format!("{rel} comes from both {other} and {from}. Fix: rename one, or switch one plugin off in the profile"));
+            }
+            files.insert(rel, (bytes, from));
+            Ok(())
+        };
+        let mut context = format!(
+            "# Rules from rita profile `{profile}`\n\nGenerated by `rita claude-code sync`; `rita claude-code clean` removes it. Each section names its plugin and file.\n"
+        );
+        for (name, dir) in sources {
+            for sub in ["skills", "agents"] {
+                for path in walk(&dir.join(sub)) {
+                    let rel = path.strip_prefix(dir).expect("under dir").to_string_lossy().replace('\\', "/");
+                    let bytes = fs::read(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+                    put(rel.clone(), bytes, format!("{name}/{rel}"))?;
+                }
+            }
+            for path in walk(&dir.join("rules")).into_iter().filter(|p| p.extension().is_some_and(|e| e == "md")) {
+                let rel = path.strip_prefix(dir).expect("under dir").to_string_lossy().replace('\\', "/");
+                let text = fs::read_to_string(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+                context.push_str(&format!("\n<!-- {name}/{rel} -->\n{}\n", text.trim_end()));
+            }
+        }
+        let names: Vec<&str> = sources.iter().map(|(n, _)| n.as_str()).collect();
+        let plugin_json = json!({"name": PLUGIN_NAME, "version": env!("RITA_VERSION").split(' ').next().unwrap_or("0.0.0"),
+            "description": format!("Generated by `rita claude-code sync` from rita profile `{profile}` ({}). `rita claude-code clean` removes it.", names.join(", "))});
+        put(".claude-plugin/plugin.json".into(), pretty(&plugin_json).into_bytes(), "rita".into())?;
+        put("context.md".into(), context.into_bytes(), "rita: every enabled skill plugin's rules/".into())?;
+        let hooks = json!({"description": "The profile's rules, as context at session start (and after a compaction).",
+            "hooks": {"SessionStart": [{"hooks": [{"type": "command", "command": "cat \"${CLAUDE_PLUGIN_ROOT}/context.md\"", "timeout": 5}]}]}});
+        put("hooks/hooks.json".into(), pretty(&hooks).into_bytes(), "rita".into())?;
+        Ok(files)
+    }
+
+    pub fn sync(&self, profile: &str, sources: &[(String, PathBuf)], force: bool, rita_plugin: Option<&Path>, register: bool,
+                dry: bool) -> Result<Vec<String>, String> {
+        let files = self.build(profile, sources)?;
+        let previous = self.manifest()?;
+        let edited = previous.as_ref().map(|m| self.edited(m)).unwrap_or_default();
+        if !edited.is_empty() && !force {
+            return Err(format!("generated files were edited since the last sync: {}. Fix: move your edits into the source plugin, then sync --force",
+                               edited.join(", ")));
+        }
+        let mut out = vec![format!("{} {} file(s) from {} skill plugin(s) of profile `{profile}` into {}",
+                                   if dry { "would write" } else { "wrote" }, files.len(), sources.len(), self.plugin().display())];
+        let mut registered = previous.as_ref().map(|m| m["registered"].clone()).unwrap_or(Value::Null);
+        if register {
+            let mut want = vec![self.plugin()];
+            want.extend(rita_plugin.map(Path::to_path_buf));
+            let (record, lines) = self.register(&want, &registered, dry)?;
+            registered = record;
+            out.extend(lines);
+        }
+        if dry {
+            return Ok(out);
+        }
+        if let Some(m) = &previous {
+            self.remove_files(m, true)?;
+        }
+        let mut listed = Map::new();
+        for (rel, (bytes, from)) in &files {
+            let path = self.plugin().join(rel);
+            fs::create_dir_all(path.parent().expect("a parent")).map_err(|e| format!("{}: {e}", path.display()))?;
+            fs::write(&path, bytes).map_err(|e| format!("{}: {e}", path.display()))?;
+            listed.insert(rel.clone(), json!({"sha256": sha256_hex(bytes), "from": from}));
+        }
+        let manifest = json!({"version": 1, "profile": profile, "rita": env!("RITA_VERSION"), "generated_at": iso(now_ms()),
+                              "plugin_dir": self.plugin(), "files": listed, "registered": registered});
+        fs::write(self.manifest_path(), pretty(&manifest)).map_err(|e| format!("{}: {e}", self.manifest_path().display()))?;
+        if registered.is_null() {
+            out.push(format!("load it with: claude --plugin-dir {}  (or sync --register)", self.plugin().display()));
+        }
+        Ok(out)
+    }
+
+    /// Add `want` to CLAUDE_CODE_PLUGIN_DIRS; the record lists only what this added, the backup is taken once.
+    fn register(&self, want: &[PathBuf], before: &Value, dry: bool) -> Result<(Value, Vec<String>), String> {
+        let original = read_opt(&self.settings)?;
+        let mut doc: Value = match &original {
+            Some(b) => serde_json::from_slice(b).map_err(|e| format!("{} is not JSON ({e}); nothing was changed", self.settings.display()))?,
+            None => json!({}),
+        };
+        let obj = doc.as_object_mut().ok_or_else(|| format!("{} is not a JSON object; nothing was changed", self.settings.display()))?;
+        let env = obj.entry("env").or_insert_with(|| json!({}));
+        let env = env.as_object_mut().ok_or("settings `env` is not an object; nothing was changed")?;
+        let mut dirs: Vec<String> = env.get(DIRS_VAR).and_then(Value::as_str).unwrap_or("").split(':').filter(|s| !s.is_empty()).map(String::from).collect();
+        let mut added: Vec<String> = before["added"].as_array().into_iter().flatten().filter_map(Value::as_str).map(String::from).collect();
+        let mut lines = Vec::new();
+        for w in want {
+            let w = w.display().to_string();
+            if !dirs.contains(&w) {
+                dirs.push(w.clone());
+                if !added.contains(&w) {
+                    added.push(w.clone());
+                }
+                lines.push(format!("{} {w} to {DIRS_VAR} in {}", if dry { "would add" } else { "added" }, self.settings.display()));
+            }
+        }
+        let record = if before.is_null() {
+            json!({"settings": self.settings, "added": added, "file_existed": original.is_some()})
+        } else {
+            let mut r = before.clone();
+            r["added"] = json!(added);
+            r
+        };
+        if lines.is_empty() {
+            return Ok((record, vec![format!("already registered in {}", self.settings.display())]));
+        }
+        if !dry {
+            fs::create_dir_all(&self.dir).map_err(|e| format!("{}: {e}", self.dir.display()))?;
+            if !self.backup().exists() {
+                if let Some(b) = &original {
+                    fs::write(self.backup(), b).map_err(|e| format!("{}: {e}", self.backup().display()))?;
+                    lines.push(format!("kept your settings as they were in {}", self.backup().display()));
+                }
+            }
+            env.insert(DIRS_VAR.into(), json!(dirs.join(":")));
+            write_settings(&self.settings, &doc)?;
+        }
+        Ok((record, lines))
+    }
+
+    /// Generated files whose contents no longer match the manifest.
+    fn edited(&self, m: &Value) -> Vec<String> {
+        let mut out = Vec::new();
+        for (rel, f) in m["files"].as_object().into_iter().flatten() {
+            if let Ok(b) = fs::read(self.plugin().join(rel)) {
+                if f["sha256"].as_str() != Some(sha256_hex(&b).as_str()) {
+                    out.push(rel.clone());
+                }
+            }
+        }
+        out
+    }
+
+    /// Remove the manifest's files (an edited one only with `force`); returns what was kept.
+    fn remove_files(&self, m: &Value, force: bool) -> Result<Vec<String>, String> {
+        let edited = self.edited(m);
+        let mut kept = Vec::new();
+        for rel in m["files"].as_object().into_iter().flatten().map(|(k, _)| k) {
+            if edited.contains(rel) && !force {
+                kept.push(rel.clone());
+                continue;
+            }
+            let path = self.plugin().join(rel);
+            match fs::remove_file(&path) {
+                Ok(()) => {}
+                Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+                Err(e) => return Err(format!("{}: {e}", path.display())),
+            }
+        }
+        prune(&self.plugin());
+        Ok(kept)
+    }
+
+    pub fn status(&self) -> Result<Value, String> {
+        let Some(m) = self.manifest()? else { return Ok(Value::Null) };
+        let missing: Vec<String> = m["files"].as_object().into_iter().flatten().map(|(k, _)| k.clone())
+            .filter(|rel| !self.plugin().join(rel).exists()).collect();
+        Ok(json!({"profile": m["profile"], "generated_at": m["generated_at"], "plugin_dir": m["plugin_dir"],
+                  "files": m["files"].as_object().map(|f| f.len()).unwrap_or(0), "edited": self.edited(&m), "missing": missing,
+                  "settings": m["registered"]["settings"], "registered": m["registered"]["added"]}))
+    }
+
+    pub fn clean(&self, force: bool, dry: bool) -> Result<Vec<String>, String> {
+        let Some(m) = self.manifest()? else { return Ok(vec!["nothing to clean: no manifest".into()]) };
+        let edited = self.edited(&m);
+        let files = m["files"].as_object().map(|f| f.len()).unwrap_or(0);
+        let mut out = Vec::new();
+        let keep: Vec<&String> = edited.iter().filter(|_| !force).collect();
+        out.push(format!("{} {} generated file(s) from {}", if dry { "would remove" } else { "removed" }, files - keep.len(), self.plugin().display()));
+        for k in &keep {
+            out.push(format!("kept {k}: edited since sync (--force removes it)"));
+        }
+        out.extend(self.unregister(&m["registered"], dry)?);
+        if dry {
+            return Ok(out);
+        }
+        let kept = self.remove_files(&m, force)?;
+        if kept.is_empty() {
+            let _ = fs::remove_file(self.manifest_path());
+        } else {
+            let mut m = m.clone();
+            m["registered"] = Value::Null;
+            m["files"] = json!(m["files"].as_object().into_iter().flatten().filter(|(k, _)| kept.contains(k))
+                               .map(|(k, v)| (k.clone(), v.clone())).collect::<Map<_, _>>());
+            fs::write(self.manifest_path(), pretty(&m)).map_err(|e| e.to_string())?;
+        }
+        Ok(out)
+    }
+
+    /// Take back exactly the CLAUDE_CODE_PLUGIN_DIRS entries `register` added; anything else stays.
+    fn unregister(&self, record: &Value, dry: bool) -> Result<Vec<String>, String> {
+        let added: Vec<&str> = record["added"].as_array().into_iter().flatten().filter_map(Value::as_str).collect();
+        if added.is_empty() {
+            return Ok(vec![]);
+        }
+        let Some(bytes) = read_opt(&self.settings)? else { return Ok(vec![format!("{} is gone: nothing to take back", self.settings.display())]) };
+        let mut doc: Value = serde_json::from_slice(&bytes).map_err(|e| format!("{} is not JSON ({e}); take back by hand: {}", self.settings.display(), added.join(":")))?;
+        let Some(env) = doc.get_mut("env").and_then(Value::as_object_mut) else { return Ok(vec![]) };
+        let dirs: Vec<String> = env.get(DIRS_VAR).and_then(Value::as_str).unwrap_or("").split(':')
+            .filter(|s| !s.is_empty() && !added.contains(s)).map(String::from).collect();
+        if dirs.is_empty() {
+            env.remove(DIRS_VAR);
+        } else {
+            env.insert(DIRS_VAR.into(), json!(dirs.join(":")));
+        }
+        if env.is_empty() {
+            doc.as_object_mut().expect("an object").remove("env");
+        }
+        if !dry {
+            write_settings(&self.settings, &doc)?;
+        }
+        Ok(vec![format!("{} {} from {DIRS_VAR} in {}", if dry { "would take back" } else { "took back" }, added.join(":"), self.settings.display())])
+    }
+
+    pub fn reset(&self, dry: bool) -> Result<Vec<String>, String> {
+        let m = self.manifest()?;
+        let record = m.as_ref().map(|m| m["registered"].clone()).unwrap_or(Value::Null);
+        let mut out = Vec::new();
+        if m.is_some() {
+            out.extend(self.clean(true, dry)?);
+        }
+        let backup = read_opt(&self.backup())?;
+        let current = read_opt(&self.settings)?;
+        let same = |a: &[u8], b: &[u8]| serde_json::from_slice::<Value>(a).ok().zip(serde_json::from_slice::<Value>(b).ok()).is_some_and(|(x, y)| x == y);
+        match (&backup, &current) {
+            // Nothing else changed since rita's backup: the original bytes, formatting and key order included.
+            (Some(b), Some(c)) if same(b, c) && b != c => {
+                if !dry {
+                    fs::write(&self.settings, b).map_err(|e| format!("{}: {e}", self.settings.display()))?;
+                }
+                out.push(format!("{} {} byte for byte from {}", if dry { "would restore" } else { "restored" }, self.settings.display(), self.backup().display()));
+            }
+            (Some(_), Some(_)) => out.push(format!("kept {}: it changed after rita's backup in other ways; rita's entries are out of it", self.settings.display())),
+            (None, Some(c)) if record["file_existed"] == json!(false) && serde_json::from_slice::<Value>(c).ok() == Some(json!({})) => {
+                if !dry {
+                    fs::remove_file(&self.settings).map_err(|e| format!("{}: {e}", self.settings.display()))?;
+                }
+                out.push(format!("{} {}: rita created it and it holds nothing else", if dry { "would remove" } else { "removed" }, self.settings.display()));
+            }
+            _ => {}
+        }
+        if !dry && self.dir.exists() {
+            fs::remove_dir_all(&self.dir).map_err(|e| format!("{}: {e}", self.dir.display()))?;
+        }
+        out.push(format!("{} {}", if dry { "would remove" } else { "removed" }, self.dir.display()));
+        Ok(out)
+    }
+}
+
+fn pretty(v: &Value) -> String {
+    serde_json::to_string_pretty(v).expect("a Value serialises") + "\n"
+}
+
+fn read_opt(path: &Path) -> Result<Option<Vec<u8>>, String> {
+    match fs::read(path) {
+        Ok(b) => Ok(Some(b)),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(format!("{}: {e}", path.display())),
+    }
+}
+
+/// Write through a temporary file in the same directory, so a crash never leaves half a settings file.
+fn write_settings(path: &Path, doc: &Value) -> Result<(), String> {
+    let dir = path.parent().ok_or("settings path has no directory")?;
+    fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    let tmp = dir.join(format!(".settings.json.rita-{}", std::process::id()));
+    fs::write(&tmp, pretty(doc)).map_err(|e| format!("{}: {e}", tmp.display()))?;
+    fs::rename(&tmp, path).map_err(|e| format!("{}: {e}", path.display()))
+}
+
+/// Every file under `dir`, sorted; nothing when it is missing. Symlinks are not followed.
+fn walk(dir: &Path) -> Vec<PathBuf> {
+    let mut out = Vec::new();
+    let mut stack = vec![dir.to_path_buf()];
+    while let Some(d) = stack.pop() {
+        for e in fs::read_dir(&d).into_iter().flatten().flatten() {
+            match e.file_type() {
+                Ok(t) if t.is_dir() => stack.push(e.path()),
+                Ok(t) if t.is_file() => out.push(e.path()),
+                _ => {}
+            }
+        }
+    }
+    out.sort();
+    out
+}
+
+/// Remove empty directories under (and including) `dir`, deepest first.
+fn prune(dir: &Path) {
+    let mut dirs = vec![dir.to_path_buf()];
+    let mut i = 0;
+    while i < dirs.len() {
+        for e in fs::read_dir(&dirs[i]).into_iter().flatten().flatten() {
+            if e.file_type().is_ok_and(|t| t.is_dir()) {
+                dirs.push(e.path());
+            }
+        }
+        i += 1;
+    }
+    for d in dirs.iter().rev() {
+        let _ = fs::remove_dir(d);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Workspace;
+    use serde_json::{json, Value};
+    use std::fs;
+    use std::path::{Path, PathBuf};
+
+    struct T(PathBuf);
+    impl Drop for T {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
+    fn tmp() -> T {
+        let p = std::env::temp_dir().join(format!("rita-cc-test-{}-{}", std::process::id(),
+            std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        fs::create_dir_all(&p).unwrap();
+        T(p)
+    }
+    fn skill_plugin(root: &Path, name: &str, skill: &str) -> (String, PathBuf) {
+        let d = root.join("plugins").join(name);
+        fs::create_dir_all(d.join("rules")).unwrap();
+        fs::create_dir_all(d.join(format!("skills/{skill}"))).unwrap();
+        fs::create_dir_all(d.join("agents")).unwrap();
+        fs::write(d.join("rules/db.md"), format!("- {name}: read the database through bin/db-readonly.sh.\n")).unwrap();
+        fs::write(d.join(format!("skills/{skill}/SKILL.md")), format!("---\nname: {skill}\ndescription: d\n---\nbody\n")).unwrap();
+        fs::write(d.join("agents/helper.md"), "---\nname: helper\n---\n").unwrap();
+        (name.to_string(), d)
+    }
+    fn ws(t: &T) -> Workspace {
+        Workspace::new(t.0.join("state/claude-code"), t.0.join("claude/settings.json"))
+    }
+
+    #[test]
+    fn sync_builds_a_plugin_and_lists_every_file() {
+        let t = tmp();
+        let src = vec![skill_plugin(&t.0, "demo", "hello")];
+        let w = ws(&t);
+        w.sync("p", &src, false, None, false, false).unwrap();
+        let plugin = w.dir.join("plugin");
+        for f in [".claude-plugin/plugin.json", "skills/hello/SKILL.md", "agents/helper.md", "hooks/hooks.json", "context.md"] {
+            assert!(plugin.join(f).is_file(), "{f}");
+        }
+        assert!(fs::read_to_string(plugin.join("context.md")).unwrap().contains("<!-- demo/rules/db.md -->"));
+        let m: Value = serde_json::from_str(&fs::read_to_string(w.dir.join("manifest.json")).unwrap()).unwrap();
+        assert_eq!(m["files"].as_object().unwrap().len(), 5);
+        assert!(!w.settings.exists(), "no --register: Claude Code's settings untouched");
+    }
+
+    #[test]
+    fn seeded_red_two_plugins_with_one_skill_name_refuse() {
+        let t = tmp();
+        let src = vec![skill_plugin(&t.0, "a", "same"), skill_plugin(&t.0, "b", "same")];
+        let e = ws(&t).sync("p", &src, false, None, false, false).unwrap_err();
+        assert!(e.contains("comes from both") && e.contains("a/") && e.contains("b/"), "{e}");
+    }
+
+    #[test]
+    fn clean_keeps_an_edited_file_unless_forced() {
+        let t = tmp();
+        let src = vec![skill_plugin(&t.0, "demo", "hello")];
+        let w = ws(&t);
+        w.sync("p", &src, false, None, false, false).unwrap();
+        let edited = w.dir.join("plugin/skills/hello/SKILL.md");
+        fs::write(&edited, "my edit\n").unwrap();
+        let out = w.clean(false, false).unwrap().join("\n");
+        assert!(out.contains("kept skills/hello/SKILL.md"), "{out}");
+        assert_eq!(fs::read_to_string(&edited).unwrap(), "my edit\n");
+        assert!(!w.dir.join("plugin/context.md").exists());
+        assert!(w.sync("p", &src, false, None, false, false).unwrap_err().contains("edited since the last sync"));
+        w.clean(true, false).unwrap();
+        assert!(!w.dir.join("plugin").exists(), "forced: nothing left");
+    }
+
+    #[test]
+    fn dry_run_changes_nothing() {
+        let t = tmp();
+        let src = vec![skill_plugin(&t.0, "demo", "hello")];
+        let w = ws(&t);
+        fs::create_dir_all(w.settings.parent().unwrap()).unwrap();
+        fs::write(&w.settings, "{\"theme\": \"dark\"}\n").unwrap();
+        let out = w.sync("p", &src, false, Some(Path::new("/opt/rita/plugins/claude-code")), true, true).unwrap().join("\n");
+        assert!(out.contains("would write") && out.contains("would add"), "{out}");
+        assert!(!w.dir.exists());
+        assert_eq!(fs::read_to_string(&w.settings).unwrap(), "{\"theme\": \"dark\"}\n");
+    }
+
+    #[test]
+    fn register_then_reset_restores_settings_byte_for_byte() {
+        let t = tmp();
+        let src = vec![skill_plugin(&t.0, "demo", "hello")];
+        let w = ws(&t);
+        let original = "{\n    \"theme\": \"auto\",\n    \"env\": {\"CLAUDE_CODE_PLUGIN_DIRS\": \"/mine/plugin\", \"KEEP\": \"1\"}\n}\n";
+        fs::create_dir_all(w.settings.parent().unwrap()).unwrap();
+        fs::write(&w.settings, original).unwrap();
+        w.sync("p", &src, false, Some(Path::new("/opt/rita/plugins/claude-code")), true, false).unwrap();
+        let s: Value = serde_json::from_str(&fs::read_to_string(&w.settings).unwrap()).unwrap();
+        let dirs = s["env"]["CLAUDE_CODE_PLUGIN_DIRS"].as_str().unwrap();
+        assert!(dirs.starts_with("/mine/plugin:") && dirs.contains("claude-code/plugin") && dirs.ends_with("/opt/rita/plugins/claude-code"), "{dirs}");
+        w.sync("p", &src, false, Some(Path::new("/opt/rita/plugins/claude-code")), true, false).unwrap();
+        let again: Value = serde_json::from_str(&fs::read_to_string(&w.settings).unwrap()).unwrap();
+        assert_eq!(again, s, "a second sync --register adds nothing");
+        let out = w.reset(false).unwrap().join("\n");
+        assert!(out.contains("byte for byte"), "{out}");
+        assert_eq!(fs::read_to_string(&w.settings).unwrap(), original);
+        assert!(!w.dir.exists());
+    }
+
+    #[test]
+    fn clean_takes_back_only_what_it_added() {
+        let t = tmp();
+        let src = vec![skill_plugin(&t.0, "demo", "hello")];
+        let w = ws(&t);
+        fs::create_dir_all(w.settings.parent().unwrap()).unwrap();
+        fs::write(&w.settings, "{\"env\": {\"CLAUDE_CODE_PLUGIN_DIRS\": \"/mine/plugin\"}}").unwrap();
+        w.sync("p", &src, false, None, true, false).unwrap();
+        // The operator adds a setting of their own after registering: reset must keep it.
+        let mut s: Value = serde_json::from_str(&fs::read_to_string(&w.settings).unwrap()).unwrap();
+        s["theme"] = json!("dark");
+        fs::write(&w.settings, serde_json::to_string(&s).unwrap()).unwrap();
+        let out = w.reset(false).unwrap().join("\n");
+        assert!(out.contains("changed after rita's backup"), "{out}");
+        let after: Value = serde_json::from_str(&fs::read_to_string(&w.settings).unwrap()).unwrap();
+        assert_eq!(after, json!({"env": {"CLAUDE_CODE_PLUGIN_DIRS": "/mine/plugin"}, "theme": "dark"}));
+    }
+
+    #[test]
+    fn reset_removes_a_settings_file_rita_created() {
+        let t = tmp();
+        let src = vec![skill_plugin(&t.0, "demo", "hello")];
+        let w = ws(&t);
+        w.sync("p", &src, false, None, true, false).unwrap();
+        assert!(w.settings.is_file());
+        w.reset(false).unwrap();
+        assert!(!w.settings.exists(), "it did not exist before rita");
+    }
+
+    #[test]
+    fn reset_with_nothing_synced_is_harmless() {
+        let t = tmp();
+        let out = ws(&t).reset(false).unwrap();
+        assert_eq!(out.len(), 1, "{out:?}");
+    }
+}
