@@ -5,3 +5,6 @@
 /.rita-dev/
 .DS_Store
 /.claude/
+sdk/python/build/
+*.egg-info/
+dist/

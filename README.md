@@ -15,6 +15,35 @@ All of these reach the same core, so the same rules apply whichever you use.
 - **The console.** A web page for activity and approvals, served only on `127.0.0.1` or (planned) a tailnet address, which is an address on your private Tailscale network. Any other address is refused at startup. Today it is a skeleton.
 - **Headless agents.** Agents with no terminal attached, such as an on-call watch (planned). Any other agent can already call `rita hook` or `rita gate`. See [agents](docs/guide/agents.md).
 
+## Install
+
+On Linux (x86_64, arm64) or macOS (Apple silicon), with `curl`, `tar` and `python3`:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/alexjpaz/rita/main/install.sh | bash               # stable
+curl -fsSL https://raw.githubusercontent.com/alexjpaz/rita/main/install.sh | CHANNEL=beta bash  # latest main
+rita --version
+```
+
+It unpacks to `~/.local/opt/rita`, links `~/.local/bin/rita` (and says so if that is not on your
+`PATH`), and checks the download's sha256. Run it again to update; `VERSION=v0.3.0` pins a release.
+
+| Channel | What |
+| --- | --- |
+| stable | tagged releases `vX.Y.Z` |
+| beta | every commit on `main` that passes CI, replaced on each commit |
+
+Each release also carries the Python SDK as a wheel (`rita_sdk-<version>-py3-none-any.whl`).
+Your own profiles and plugins live outside the install: `~/.config/rita/{profiles,plugins}`, or any
+directories on `RITA_PROFILE_PATH` and `RITA_PLUGIN_PATH`; a profile there can `extends = "default"`.
+`rita paths` shows where everything is. In another repository's CI:
+
+```yaml
+- uses: alexjpaz/rita/.github/actions/setup-rita@main
+  with:
+    channel: beta   # or stable, or version: v0.3.0
+```
+
 ## Quick start
 
 ```sh

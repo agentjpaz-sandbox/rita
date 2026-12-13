@@ -1,0 +1,25 @@
+# The Python SDK as a package: attached to each release as a wheel (rita_sdk-<version>-py3-none-any.whl).
+# Standard library only. Plugins run by rita get the SDK from share/rita/sdk/python without installing
+# this; the wheel is for an add-on's own tests, editors and type checkers.
+# The version must equal the workspace version in Cargo.toml (tests/test_version.py checks).
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rita-sdk"
+version = "0.2.0"
+description = "Write rita plugins in Python. Standard library only."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+
+[project.urls]
+Source = "https://github.com/alexjpaz/rita"
+
+[tool.setuptools]
+py-modules = ["rita_sdk"]
+packages = ["rita_channel", "rita_mask"]
+
+[tool.setuptools.package-data]
+rita_mask = ["*.json"]

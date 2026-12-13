@@ -1,0 +1,140 @@
+name: release
+# Two channels, each a GitHub Release with one tarball per platform (tools/package.sh) and its sha256.
+#   beta:   every commit on main that passes `check`. One rolling pre-release tagged `beta`, rebuilt
+#           at the new commit each time, so its download links never change:
+#           https://github.com/<owner>/rita/releases/download/beta/rita-beta-<target>.tar.gz
+#   stable: a pushed tag vX.Y.Z, which must match the version in Cargo.toml.
+#           https://github.com/<owner>/rita/releases/latest/download/rita-<target>.tar.gz
+on:
+  workflow_run:
+    workflows: [check]
+    types: [completed]
+    branches: [main]
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  # A newer main supersedes a beta still building; stable tags never cancel each other.
+  group: release-${{ github.event_name == 'push' && github.ref || 'beta' }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
+
+jobs:
+  plan:
+    # Beta only from a successful check of a push to main (not of a pull request).
+    if: >-
+      github.event_name == 'push' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.p.outputs.sha }}
+      channel: ${{ steps.p.outputs.channel }}
+      label: ${{ steps.p.outputs.label }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - id: p
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            tag="${GITHUB_REF_NAME}"
+            if [ "$tag" != "v$version" ]; then
+              echo "::error::tag $tag does not match Cargo.toml version $version: tag v$version, or bump the version first"
+              exit 1
+            fi
+            echo "channel=stable" >> "$GITHUB_OUTPUT"; echo "label=" >> "$GITHUB_OUTPUT"
+          else
+            echo "channel=beta" >> "$GITHUB_OUTPUT"; echo "label=-beta" >> "$GITHUB_OUTPUT"
+          fi
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Linux builds on the oldest supported runner so the binary needs only an older glibc.
+          - { target: x86_64-unknown-linux-gnu, os: ubuntu-22.04 }
+          - { target: aarch64-unknown-linux-gnu, os: ubuntu-22.04-arm }
+          - { target: aarch64-apple-darwin, os: macos-14 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - name: Rust toolchain
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: release-${{ matrix.target }}-${{ hashFiles('Cargo.lock') }}
+      - run: cargo build --release --locked -p rita-cli
+      - name: Smoke test
+        run: target/release/rita --version
+      - name: Package
+        run: |
+          name="rita${{ needs.plan.outputs.label }}-${{ matrix.target }}"
+          tools/package.sh target/release/rita "$name" dist
+          # The unpacked package must find its own profiles, with nothing from the checkout.
+          mkdir unpack && tar -xzf "dist/$name.tar.gz" -C unpack
+          RITA_HOME="$RUNNER_TEMP/home" "unpack/$name/bin/rita" profile show default > /dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: dist/*
+
+  sdk:
+    # The Python SDK as a wheel (standard library only, so one wheel for every platform).
+    needs: plan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip wheel --no-deps -w dist sdk/python
+      - name: Smoke test
+        run: |
+          python -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q dist/rita_sdk-*.whl
+          cd "$RUNNER_TEMP" && "$RUNNER_TEMP/v/bin/python" -c "import rita_sdk, rita_channel, rita_mask; print('rita-sdk ok')"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdk-python
+          path: dist/*.whl
+
+  publish:
+    needs: [plan, build, sdk]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      SHA: ${{ needs.plan.outputs.sha }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish beta
+        if: needs.plan.outputs.channel == 'beta'
+        run: |
+          short="${SHA:0:7}"
+          # The rolling beta: replace the release and move its tag to this commit.
+          gh release delete beta --cleanup-tag --yes 2>/dev/null || true
+          gh release create beta dist/* --prerelease --target "$SHA" \
+            --title "beta (main @ $short)" \
+            --notes "Built from main at $SHA, after \`check\` passed. Replaced on every commit to main; for a fixed version use a stable release."
+      - name: Publish stable
+        if: needs.plan.outputs.channel == 'stable'
+        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
