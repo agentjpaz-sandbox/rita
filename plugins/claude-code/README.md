@@ -13,6 +13,9 @@ prompt and tool call, without wrapping or replacing Claude Code.
 | Skill | `skills/dev-loop/SKILL.md` | Claude Code |
 | Mod: status line and panel | `mods/rita-status/` (a plugin of its own) | Claude Code |
 
+Skill plugins' `rules/`, `skills/` and `agents/` reach Claude Code through `rita claude-code sync`, which
+builds a second plugin under rita's state (`clean` and `reset` take it back): [the guide](../../docs/guide/claude-code.md#skill-plugins-rules-skills-and-agents).
+
 ## Hooks
 
 `hooks/hooks.json` wires `SessionStart`, `UserPromptSubmit`, `PreToolUse`, `PostToolUse`,

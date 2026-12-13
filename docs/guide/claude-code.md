@@ -29,6 +29,30 @@ claude --plugin-dir plugins/claude-code
 
 `rita` must be on your `PATH`, because the hooks call it by name.
 
+### Skill plugins: rules, skills and agents
+
+The hooks carry policy, grants and audit, not a `skill` plugin's text. To give Claude Code the
+`rules/`, `skills/` and `agents/` of every skill plugin the active profile enables:
+
+```sh
+rita claude-code sync              # builds one plugin under rita's state; changes nothing in Claude Code
+claude --plugin-dir plugins/claude-code --plugin-dir "$(rita paths state)/claude-code/plugin"
+rita claude-code sync --register   # or: add both to CLAUDE_CODE_PLUGIN_DIRS in ~/.claude/settings.json
+```
+
+Skills appear as `rita-skills:<name>`, agents as they are, and the rules arrive as context at session
+start. Run `sync` again after changing the profile. Every generated file is listed with its sha256 in
+`manifest.json` beside it, and that list is what cleaning goes by:
+
+| Command | What it does |
+| --- | --- |
+| `rita claude-code status` | What was generated, what you edited since, what was registered |
+| `rita claude-code clean` | Removes the generated files, keeping (and naming) any you edited unless `--force`, and takes back only the `CLAUDE_CODE_PLUGIN_DIRS` entries `--register` added |
+| `rita claude-code reset` | `clean --force`, then Claude Code's settings as they were before rita: the original bytes, kept by `--register` in `settings.before-rita.json`, when nothing else in the file changed; otherwise the current file without rita's entries. Then rita's `claude-code` state is gone |
+
+All of them take `--dry-run`. `--register` rewrites the settings file as sorted, two-space JSON; `reset`
+puts the original back. `CLAUDE_CONFIG_DIR` moves the settings file, as it does for Claude Code.
+
 ## What you will see
 
 Most of the time, nothing. A tool call that is allowed runs with no visible delay, and Claude Code's own permission prompts are untouched. rita's check takes about 3 ms (p95) against a budget of 50 ms.
