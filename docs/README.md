@@ -31,6 +31,7 @@ rita is early. Phases 0 and 1 are built; pages say "planned" or "in progress" wh
 | [Status](status.md) | What is built, what is in progress, phase by phase |
 | [Architecture](architecture.md) | How the core is put together |
 | [Plugins reference](plugins.md) | The plugin contract, the manifest and the wire protocol in detail |
+| [RFC 0001](rfcs/0001-rita-control-plane.md) | The original design: a control plane above the harness (historical) |
 
 ## Diagrams
 
