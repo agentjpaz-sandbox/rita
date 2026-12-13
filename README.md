@@ -81,7 +81,7 @@ rita test foo               # run that plugin's tests
 make check                  # everything CI runs
 ```
 
-Details: [getting started](docs/guide/getting-started.md).
+What a machine needs: [CONTRIBUTING.md](CONTRIBUTING.md). Details: [getting started](docs/guide/getting-started.md).
 
 ## What needs your approval
 
