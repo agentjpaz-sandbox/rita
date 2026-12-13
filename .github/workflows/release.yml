@@ -3,7 +3,9 @@ name: release
 #   beta:   every commit on main that passes `check`. One rolling pre-release tagged `beta`, rebuilt
 #           at the new commit each time, so its download links never change:
 #           https://github.com/<owner>/rita/releases/download/beta/rita-beta-<target>.tar.gz
-#   stable: a pushed tag vX.Y.Z, which must match the version in Cargo.toml.
+#   stable: vX.Y.Z, the version in Cargo.toml. Published by the same main run that publishes the beta
+#           whenever that version has no release yet, so merging a version bump releases it; a
+#           pushed tag vX.Y.Z (which must match Cargo.toml) does the same by hand.
 #           https://github.com/<owner>/rita/releases/latest/download/rita-<target>.tar.gz
 on:
   workflow_run:
@@ -30,8 +32,8 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       sha: ${{ steps.p.outputs.sha }}
-      channel: ${{ steps.p.outputs.channel }}
-      label: ${{ steps.p.outputs.label }}
+      beta: ${{ steps.p.outputs.beta }}
+      stable_tag: ${{ steps.p.outputs.stable_tag }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -45,10 +47,16 @@ jobs:
               echo "::error::tag $tag does not match Cargo.toml version $version: tag v$version, or bump the version first"
               exit 1
             fi
-            echo "channel=stable" >> "$GITHUB_OUTPUT"; echo "label=" >> "$GITHUB_OUTPUT"
+            beta=false; stable="$tag"
           else
-            echo "channel=beta" >> "$GITHUB_OUTPUT"; echo "label=-beta" >> "$GITHUB_OUTPUT"
+            # Every main run refreshes the beta; a version with no release yet is also published.
+            beta=true; stable=""
+            if ! git ls-remote --exit-code --tags origin "refs/tags/v$version" > /dev/null; then
+              stable="v$version"
+            fi
           fi
+          echo "beta=$beta" >> "$GITHUB_OUTPUT"; echo "stable_tag=$stable" >> "$GITHUB_OUTPUT"
+          echo "plan: beta=$beta stable=${stable:-none} (Cargo.toml $version)"
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   build:
@@ -102,14 +110,21 @@ jobs:
           if [ "${{ matrix.cross }}" = zig ]; then python3 tools/check_binary.py "$BIN"; else "$BIN" --version; fi
       - name: Package
         run: |
-          name="rita${{ needs.plan.outputs.label }}-${{ matrix.target }}"
-          tools/package.sh "$BIN" "$name" dist
-          # The unpacked package must find its own profiles, with nothing from the checkout
-          # (a cross-built binary cannot run here; its layout is the same as the native ones).
-          mkdir unpack && tar -xzf "dist/$name.tar.gz" -C unpack
-          if [ -z "${{ matrix.cross }}" ]; then
-            RITA_HOME="$RUNNER_TEMP/home" "unpack/$name/bin/rita" profile show default > /dev/null
-          fi
+          # One tarball per channel being published: install.sh expects rita-beta-<target> on the
+          # beta and rita-<target> on a stable release, with the directory inside named the same.
+          labels=()
+          [ "${{ needs.plan.outputs.beta }}" = true ] && labels+=("-beta")
+          [ -n "${{ needs.plan.outputs.stable_tag }}" ] && labels+=("")
+          for label in "${labels[@]}"; do
+            name="rita${label}-${{ matrix.target }}"
+            tools/package.sh "$BIN" "$name" dist
+            # The unpacked package must find its own profiles, with nothing from the checkout
+            # (a cross-built binary cannot run here; its layout is the same as the native ones).
+            mkdir -p unpack && tar -xzf "dist/$name.tar.gz" -C unpack
+            if [ -z "${{ matrix.cross }}" ]; then
+              RITA_HOME="$RUNNER_TEMP/home" "unpack/$name/bin/rita" profile show default > /dev/null
+            fi
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.target }}
@@ -151,14 +166,19 @@ jobs:
           path: dist
           merge-multiple: true
       - name: Publish beta
-        if: needs.plan.outputs.channel == 'beta'
+        if: needs.plan.outputs.beta == 'true'
         run: |
           short="${SHA:0:7}"
           # The rolling beta: replace the release and move its tag to this commit.
           gh release delete beta --cleanup-tag --yes 2>/dev/null || true
-          gh release create beta dist/* --prerelease --target "$SHA" \
+          gh release create beta dist/rita-beta-* dist/*.whl --prerelease --latest=false --target "$SHA" \
             --title "beta (main @ $short)" \
             --notes "Built from main at $SHA, after \`check\` passed. Replaced on every commit to main; for a fixed version use a stable release."
       - name: Publish stable
-        if: needs.plan.outputs.channel == 'stable'
-        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --title "$GITHUB_REF_NAME" --generate-notes
+        if: needs.plan.outputs.stable_tag != ''
+        env:
+          TAG: ${{ needs.plan.outputs.stable_tag }}
+        run: |
+          # The tag exists when pushed by hand; otherwise it is made here, at the commit checked.
+          files=$(ls dist/rita-*.tar.gz dist/rita-*.tar.gz.sha256 | grep -v '/rita-beta-')
+          gh release create "$TAG" $files dist/*.whl --target "$SHA" --title "rita ${TAG#v}" --generate-notes --latest
